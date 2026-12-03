@@ -1,27 +1,24 @@
-# STAR RUSH NEXT 7.0.0.2.0 — Welt 2: Mondmission
+# STAR RUSH NEXT 7.0.0.2.1 – DEV-Upgrades und Boss-Performance
 
-## Neu
-- 20 Levels in zwei Welten: Level 1–10 Wüstenwelt, Level 11–20 auf dem Mond.
-- Entwicklerknopf **DEV +9 LEVEL** auf dem Hauptbildschirm, während des Spiels, bei Pause und im Hangar. Er überspringt bis zu neun Level innerhalb der aktuellen Welt und öffnet unmittelbar den jeweiligen Bosskampf, ohne Welt 1 zu umgehen.
-- Nach dem animierten Prinzessinnen-Abspann von Welt 1 erscheint nach dem Abspann (oder über **WEITER**) ihr Dialog: **„Willst du wirklich schon aufhören?“**
-- **JA, AUFHÖREN** geht ins Hauptmenü. **NEIN, ZUM MOND!** startet Welt 2, einschließlich der vorhandenen Waffen-Upgrades und Diamanten.
-- Mondwelt mit grauer Kraterlandschaft, dunklem Sternenhimmel, sichtbarer Erde, animierten Sternschnuppen/Meteoriten und schwebenden Gesteinsbrocken bei niedriger Schwerkraft.
-- Drei neue Mondgegner: Mondkrabbler, Mondgeist und Mondmilbe, mit an die Mondlandschaft angepasster schwebender Bewegung und Alien-Geschossen.
-- Zehn neue, individuell geformte und verschiedenfarbige Alien-Bosse mit glühenden Augen, Zähnen, Hörnern, Tentakeln, Flügeln oder Spinnenarmen: Grulth der Bleiche, Vespera die Widow, Nexxor, Knochenfresser, Kraxx die Brut, Blutmond-Schreck, Morphos, Die Leere, Xanthul und der Mond-Tyrann.
-- Bosskämpfe mit angepasster Alien-Angriffsgeschwindigkeit und farbigen Explosionen. Letzter Mondboss mit großer Schlussdetonation.
-- Nach Level 20 erscheint ein eigenes Siegesfinale.
-- Checkpoints speichern jetzt Level bis 19 und laden die korrekte Welt.
-- Für lange Spielsitzungen werden ausgelaufene Gegner-Geometrien und Materialien aus dem Renderer freigegeben.
+## Behobene Probleme
+- Hohes Risiko für Ruckler beziehungsweise Stillstand bei Dauerfeuer und Bossangriffen: Jeder Schuss hat bisher eine eigene Punktlichtquelle erzeugt und nach seinem Verschwinden zwei eigene Grafikmaterialien nicht wieder freigegeben.
+- Schuss-Punktlichtquellen entfernt; die Energiegeschoss-Optik bleibt durch leuchtende Meshes bestehen.
+- Grafikmaterialien abgeschossener oder ausgelaufener Projektile werden nun explizit entsorgt. Die gemeinsamen Projektil-Geometrien bleiben erhalten, statt versehentlich freigegeben zu werden.
+- Trefferblitze arbeiten mit geteilter Geometrie, nur fünf statt zehn Splittern und einer Obergrenze für parallele Effekte. Dadurch sinkt die Last beim Dauerfeuer auf Bosse.
 
-## Weiterhin enthalten
-- Alle drei futuristischen Fahrzeuge samt Wisch-Auswahl und Spezialangriffen.
-- Ständig aktivierte ULTRA-Grafik; zwei-Finger-Boost und Schießen.
-- Sichtbarer eigener Lebensbalken auch beim Bosskampf.
-- Die Prinzessin, das grafische Herz, der kleine Schild-Roboter und die humorvollen Credits.
-- Zusätzliche Diamanten.
-- Die stabile Hauptversion im Repository-Stamm bleibt unverändert.
+## Entwicklerknopf
+- DEV +9 LEVEL verbessert jetzt automatisch und ohne Verschlechterung bereits erworbener Upgrades die Waffe und den Antrieb passend zum Ziellevel.
+- Waffenstufe: 1 + floor((Levelindex)/2), bis MK 11; Antrieb: 1 + floor((Levelindex)/3), bis MK 8.
+- Direktsprung zu Boss 10: mindestens Waffe MK 5 und Antrieb MK 4.
+- Direktsprung zu Boss 20: mindestens Waffe MK 10 und Antrieb MK 7.
+- Außerdem volle Lebenspunkte, zwei Sekunden Trefferschutz und aufgeladene Spezialwaffe.
+- Boss-Lebenspunkte skalieren schwächer mit Waffen-Upgrades (12 % statt 22 % pro Stufe), damit starke Waffen tatsächlich schneller Schaden verursachen.
+
+## Unverändert
+- Zwei Welten (Wüste und Mond) mit 20 Leveln; Alienbosse; volle ULTRA-Grafik; Fahrzeug-Wischauswahl und Waffen; Prinzessin und Abspann.
+- Die ältere stabile Hauptversion im Root-Verzeichnis bleibt unverändert.
 
 ## Prüfung
-- JavaScript-Syntax aller Spieldateien und Konsistenz der GitHub-Dateien werden überprüft.
-- Simulierter Spielablauf: DEV-+9 aus dem Menü → Boss 10 → Wüstenabspann → Prinzessinnenfrage → Nein → Mondwelt → DEV-+9 → Boss 20 → Sieg.
-- Ein echter Grafik-/FPS-Test im Mobilbrowser ist separat notwendig.
+- Spielregeln im JavaScript-Test simuliert: DEV Boss 10 und Boss 20, Treffer auf die Endbosse, Explosionen und Übergang in Credits beziehungsweise Sieg.
+- JavaScript-Syntax aller Spieldateien und Dateien im GitHub-Repository geprüft.
+- Vollständiger iPhone-WebGL-Test ist nicht möglich; die simulierten Prüfungen sind kein Hardware-Benchmark.
