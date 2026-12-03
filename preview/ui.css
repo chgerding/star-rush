@@ -169,3 +169,52 @@ body.moon-world #hud .health{border-color:#9df2ff70}
 .alien-finale:not(.alien-intro) .alien-credits .credits-content{animation:creditsRoll 36s linear both}
 @media(max-width:370px){.alien-finale.alien-intro .alien-princess-svg{left:59%;width:114px}.alien-finale.alien-intro .alien-rescue-heart{left:48%}}
 @media(prefers-reduced-motion:reduce){.alien-finale.alien-intro .hero-ship{animation:none!important}}
+
+/* 7.0.0.3.0 — New third-world theme. All selectors deliberately scoped to zombie classes. */
+body.zombie-world #hud .nameplate{background:#101b16e8;border-color:#95de8b86}
+body.zombie-world #hud .health{border-color:#a1e99b88}
+body.zombie-world #bossHud{background:#271221dd;border-color:#a8e68e88}
+.zombie-question{background:radial-gradient(circle at 70% 22%,#4c845542,transparent 58%),linear-gradient(180deg,#091512,#27362a 58%,#0a1613)}
+.zombie-question .question-bubble{border-color:#acd89ba8;background:linear-gradient(180deg,#263f2ce9,#111a18ef)}
+.zombie-question .question-label{color:#bdff9d}
+.zombie-finale{background:linear-gradient(180deg,#06120f,#252d25 52%,#090f0d)}
+.zombie-finale .credits-top.zombie-sky{position:absolute;inset:0 0 48%;width:100%;height:auto;overflow:hidden;background:radial-gradient(ellipse at 70% 21%,#57755e66,transparent 46%),linear-gradient(180deg,#071212 0%,#1d2928 63%,#425247 100%)}
+.zombie-finale .question-stars{position:absolute;inset:0;pointer-events:none;opacity:.34}
+.zombie-moon{position:absolute;right:12%;top:9%;height:100px;width:100px;border-radius:50%;background:radial-gradient(circle at 36% 30%,#f7ffd5,#c4d2a4 55%,#6e966e);box-shadow:0 0 38px #adffd45c,inset -12px -10px 24px #223a3290}
+.zombie-bat{position:absolute;z-index:4;width:24px;height:7px;top:24%;background:#070e13;border-radius:70% 10% 70% 10%;animation:zombieBatFly 6s ease-in-out infinite}
+.zombie-bat:before,.zombie-bat:after{content:'';position:absolute;width:18px;height:11px;background:#070e13;border-radius:80% 6% 90% 6%;top:-2px}
+.zombie-bat:before{left:-12px;transform:rotate(25deg)}.zombie-bat:after{right:-12px;transform:rotate(-25deg)}
+.bat-left{left:15%}.bat-right{right:25%;top:15%;animation-delay:-2.7s;transform:scale(.7)}
+.zombie-castle{filter:drop-shadow(0 0 18px #73a2687a) hue-rotate(210deg) saturate(.35);transform:translateX(-50%) scale(.97);bottom:14%}
+.zombie-landing{filter:hue-rotate(260deg) saturate(.7)}
+.zombie-finale .hero-ship{z-index:5}
+.zombie-finale .zombie-princess-svg{position:absolute;z-index:7;left:63%;bottom:16px;width:115px;height:181px;max-height:80%;filter:drop-shadow(0 0 10px #baff9b8a);animation:zombiePrincessHover 3.8s ease-in-out infinite}
+.zombie-finale .zombie-rescue-heart{position:absolute;z-index:8;left:50%;bottom:110px;width:56px;height:53px;filter:drop-shadow(0 0 16px #b9ffa1);animation:zombieHeartFloat 3s ease-in-out infinite}
+.zombie-helper{position:absolute;z-index:9;left:42%;bottom:27px;width:60px;height:85px;animation:zombieHelperArrival 4.5s ease-out both}
+.zombie-helper-head{position:absolute;top:10px;left:8px;width:43px;height:37px;border:3px solid #d5f4c7;border-radius:42% 42% 37% 37%;background:linear-gradient(#bce9a5,#709a70)}
+.zombie-helper-head i{position:absolute;left:8px;top:9px;width:9px;height:12px;border-radius:50%;background:#243d31;box-shadow:0 0 8px #f4ffc1}
+.zombie-helper-head i:nth-child(2){left:25px}
+.zombie-helper-body{position:absolute;top:46px;left:15px;width:31px;height:34px;background:#627b6b;border:3px solid #bddaa5;border-radius:8px 8px 16px 16px}
+.zombie-helper-sign{position:absolute;bottom:79px;left:-42px;width:112px;min-height:43px;padding:8px 5px 5px;border:3px solid #e1efc3;border-radius:10px;background:linear-gradient(155deg,#e7f6ce,#97cf9b);color:#284036;text-align:center;line-height:1.04;font-size:10px;font-weight:1000;box-shadow:0 0 17px #baff8c70;transform-origin:70% 100%;transform:rotate(-8deg) scale(0);animation:zombieSignLift .6s ease-out 3.3s forwards}
+.zombie-helper-sign span{display:block;color:#567951}
+.zombie-caption{z-index:10;font-size:clamp(10px,2.4vw,14px);bottom:5px;color:#dcffd4}
+.zombie-credits{background:linear-gradient(#09190fd9,#0a1512ed)}
+.zombie-credits .credits-content{animation:creditsRoll 37s linear both}
+.zombie-credits .credits-content h1{font-size:clamp(28px,7vw,50px);color:#deffb0}
+.zombie-finale .credits-actions button{flex:1;min-width:0}
+.zombie-finale.zombie-intro .credits-top.zombie-sky{inset:0;width:100%;height:100%}
+.zombie-finale.zombie-intro .credits-scroll,.zombie-finale.zombie-intro .credits-actions{display:none!important}
+.zombie-finale.zombie-intro .zombie-princess-svg{left:58%;bottom:15%;width:clamp(125px,32vw,200px);height:auto;max-height:62%;filter:drop-shadow(0 0 28px #9effb0aa)}
+.zombie-finale.zombie-intro .zombie-rescue-heart{left:44%;bottom:42%;width:clamp(60px,16vw,86px);height:auto}
+.zombie-finale.zombie-intro .hero-ship{left:27%;bottom:22%}
+.zombie-finale.zombie-intro .zombie-helper{left:44%;bottom:15%}
+.zombie-finale.zombie-intro .zombie-caption{bottom:calc(30px + env(safe-area-inset-bottom));padding:5px 8px;font-size:clamp(12px,3vw,19px);text-shadow:0 0 14px #4cc674,0 2px 6px #000}
+@keyframes zombiePrincessHover{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes zombieHeartFloat{0%,100%{transform:translateY(0) scale(.93)}50%{transform:translateY(-14px) scale(1.16)}}
+@keyframes zombieBatFly{0%,100%{transform:translate(0,0)}50%{transform:translate(22px,-12px)}}
+@keyframes zombieHelperArrival{0%,42%{opacity:0;transform:translateX(-74px) rotate(-13deg)}70%{opacity:1;transform:translateX(7px)}100%{opacity:1;transform:translateX(0)}}
+@keyframes zombieSignLift{0%{transform:rotate(-24deg) scale(0)}75%{transform:rotate(7deg) scale(1.1)}100%{transform:rotate(-8deg) scale(1)}}
+@media(max-width:370px){.zombie-finale.zombie-intro .zombie-princess-svg{left:59%;width:116px}.zombie-finale.zombie-intro .zombie-rescue-heart{left:48%}.zombie-helper-sign{left:-30px;width:95px;font-size:9px}}
+@media(prefers-reduced-motion:reduce){.zombie-finale .zombie-princess-svg,.zombie-finale .zombie-rescue-heart,.zombie-bat,.zombie-helper,.zombie-helper-sign{animation:none!important}.zombie-helper{opacity:1}.zombie-helper-sign{transform:rotate(-8deg) scale(1)}}
+/* The alien finale gains a third action only after the original rescue intro. */
+.alien-finale .credits-actions button{flex:1;min-width:0}
