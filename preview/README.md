@@ -1,11 +1,15 @@
-# STAR RUSH NEXT 7.0.0.1.7
+# STAR RUSH NEXT 7.0.0.1.8 — Gameplay-Fixes
 
-- Auswahl der Grafikqualität aus Hauptmenü entfernt.
-- Spiel startet und läuft unabhängig von älteren Checkpoint-Grafikeinstellungen fest mit ULTRA (höchste integrierte Qualität).
-- Automatische Absenkung auf PERFORMANCE bei geringerer Bildrate abgeschaltet.
-- Spezialangriff über dem FEUER-Knopf ist nun exakt gleich hoch und gleich breit wie FEUER.
-- Spezialangriff wird direkt auf pointerdown ausgeführt, auch mit einem zweiten Finger während BOOST gehalten wird.
-- Spezialangriff erscheint weiterhin erst ab Waffenstufe 3 und ist nur nach abgeschlossener Aufladung aktiv.
-- Spielerfortschritt, Fahrzeugwahl, Gegner/Bosse und Hauptversion 6.1.0.0.2 bleiben unverändert.
+## Korrigiert
+- Kleine Gegner starten näher am Fahrzeug und bewegen sich sichtbar auf den Spieler zu (Geschwindigkeit und Richtung korrigiert).
+- Drehung der normalen Gegnerfahrzeuge passt wieder zur Vorwärtsfahrtrichtung; Bosse behalten ihre eigene Ausrichtung.
+- Treffererkennung der Spielerschüsse berücksichtigt die Bewegung zwischen zwei Frames, damit schnell fliegende Projektile Gegner nicht überspringen.
+- Alle normalen Gegner explodieren bei Abschuss weiterhin kurz und klein.
+- Boss-Explosionen mit 2 bis 5 größeren, gestaffelten Detonationen je nach Level; erste Detonation erfolgt sofort.
+- Letzter Boss: sehr großer Lichtblitz, Druckwelle und animierte Pilzwolke über mehr als vier Sekunden.
+- Boss-Finale wartet bis zum Ende der Animation, bevor Checkpoint/Abspann starten.
+- Nacht-Beleuchtungsmaterialien werden nur bei Änderung der Helligkeitsstufe aktualisiert; spart CPU/GPU-Last.
+- Bereits bestehende Funktionen: ULTRA, Wisch-Fahrzeugwahl, Spezialangriff, Boost-Multitouch und Spielstände bleiben erhalten.
+- Stabile Hauptversion 6.1.0.0.2 unverändert.
 
-Hinweis: Festes ULTRA kann auf älteren Mobilgeräten die FPS verringern. Live-Gameplay auf dem iPhone ist noch nicht geprüft.
+Prüfung: GitHub-Dateien und JavaScript-Syntax; echtes Gameplay auf dem Zielgerät noch praktisch zu testen.
