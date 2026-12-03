@@ -57,9 +57,9 @@ update(dt,travel,weatherName='SUN'){this.time+=dt;this.roadTex.offset.y=-travel*
 this.sun.position.set(Math.cos(ang)*100,15+Math.max(0,altitude)*115,-95);
  this.sun.target.position.set(0,0,-70);this.scene.add(this.sun.target);
  // Screen-visible sun/moon positions share the light azimuth but stay in the camera frustum.
- this.sunDisc.position.set(Math.cos(ang)*34,21+Math.max(0,altitude)*76,-160);
+ this.sunDisc.position.set(Math.cos(ang)*34,20+Math.max(0,altitude)*51,-160);
  this.sunDisc.material.opacity=dayStrength*.97;this.sunDisc.visible=dayStrength>.03;
-const moonAng=ang+Math.PI;this.moonDisc.position.set(Math.cos(moonAng)*33,23+Math.max(0,Math.sin(moonAng))*64,-155);
+const moonAng=ang+Math.PI;this.moonDisc.position.set(Math.cos(moonAng)*33,20+Math.max(0,Math.sin(moonAng))*51,-155);
  this.moonDisc.material.opacity=Math.pow(nightStrength,1.15)*.98;this.moonDisc.visible=nightStrength>.02;
  this.starField.material.opacity=Math.pow(nightStrength,1.4)*.96;
  this.clouds.position.x=Math.sin(this.time*.07)*16;
