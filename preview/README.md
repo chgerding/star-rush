@@ -1,17 +1,13 @@
-# STAR RUSH NEXT – Version 7.0.0.0.9
+# STAR RUSH NEXT – Version 7.0.0.1.0
 
-## SandStreak-Referenz und Grafikoptimierung
+Performance-Fokus für Smartphones bei weitgehend erhaltener Darstellung von Version 7.0.0.0.9:
 
-Die technische Untersuchung des öffentlichen SandStreak-Quellcodes zeigt mehrere bewährte Darstellungsverfahren: mehrstufige prozedurale Texturen, Materialvarianten, instanzierte Dekorationen und objektbasiertes Recycling. In STAR RUSH sind die hier hinzugefügten Texturen, Dekorationen und Implementierungen eigenständig erstellt.
+- Alle zusätzlichen Wüsten-Instanzen (Felsen, Kakteen, Geröll, Sträucher, Reflektoren) scrollen nun direkt auf der GPU statt durch Hunderte Matrix-Aktualisierungen auf der CPU.
+- Schattengenerierung für kleine Landschaftsdetails deaktiviert. Wichtigere Schatten bleiben in BALANCED/ULTRA erhalten.
+- Schattenauflösung in BALANCED von 2048 auf 1024 Pixel reduziert; ULTRA 2048, LEICHT 512 (dort dynamische Sonnenschatten abgeschaltet).
+- BALANCED rendert auf Mobilgeräten mit begrenzter Pixeldichte 1,25 statt 1,4, ULTRA 1,8 statt 2,0 und LEICHT 0,9 statt 1,0.
+- Automatischer Wechsel auf LEICHT nach drei Sekunden unter 43 FPS statt erst nach fünf Sekunden unter 29 FPS.
+- Doppelte Textur-/Terrain- und Schatteninitialisierung beim Spielstart vermieden.
+- Keine Änderungen an Spielbalance, Bossen, Abspann oder Spielständen.
 
-### Grafische Änderungen
-- Prozedurale, in mehreren Oktaven generierte Asphalttextur mit feinen Rissen, Reparaturflecken und Fahrspuren
-- Zugehörige Relief-/Bump-Textur für die Straße
-- Feinstruktur für den Wüstensand auf dem echten 3D-Terrain mit UV-Koordinaten
-- Mineralische Oberflächenstruktur für Felsen
-- Neue instanzierte und vorbeiziehende Details: Geröll, abgestorbene Grasbüschel, Straßensplitter, Reflektoren und große verwitterte Sandsteinbrocken
-- Unterschiedliche Materialfarben je Instanz, damit Objekte sich nicht zu stark wiederholen
-- Reduzierte Darstellungsmenge auf der Performance-Qualitätsstufe
-- Visuelle REAL/COMIC-Umschaltung bleibt erhalten
-
-Die frühere Hauptversion bleibt unverändert. Bestehende Spielstände und Gameplay-Logik werden weiter genutzt.
+Die JavaScript-Syntax ist geprüft, die tatsächliche Bildrate muss noch auf dem Zielgerät gemessen werden.
