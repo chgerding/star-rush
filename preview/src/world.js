@@ -49,7 +49,7 @@ this.ambient=new T.HemisphereLight(0xcbe7fb,0x776b51,1.95);scene.add(this.ambien
 this.skyMesh=this.createSky();scene.add(this.skyMesh);
 this.sunDisc=new T.Sprite(new T.SpriteMaterial({map:celestialTexture('sun'),color:0xffffff,fog:false,depthWrite:false,transparent:true,opacity:1}));this.sunDisc.scale.set(27,27,1);scene.add(this.sunDisc);
 this.moonDisc=new T.Sprite(new T.SpriteMaterial({map:celestialTexture('moon'),color:0xffffff,fog:false,depthWrite:false,transparent:true,opacity:0}));this.moonDisc.scale.set(21,21,1);scene.add(this.moonDisc);
-this.makeStars();this.terrain=this.makeTerrain();scene.add(this.terrain);this.makeRoad();this.makeProps();for(const b of this.scatters){enableInstanceScrolling(b.mesh.material,this.scrollUniform);b.mesh.castShadow=false;b.mesh.receiveShadow=false}createRoadsideDetail(this);this.makeWeather();this.makeClouds();this.makeDustCloud();this.makeMoonCraterSet();this.setStyle('real');this.setQuality('balanced');}
+this.makeStars();this.terrain=this.makeTerrain();scene.add(this.terrain);this.makeRoad();this.makeProps();for(const b of this.scatters){enableInstanceScrolling(b.mesh.material,this.scrollUniform);b.mesh.castShadow=false;b.mesh.receiveShadow=false}createRoadsideDetail(this);this.makeWeather();this.makeClouds();this.makeDustCloud();this.makeMoonCraterSet();this.makeZombieGraveyard();this.setStyle('real');this.setQuality('balanced');}
 
 makeMoonCraterSet(){
  const group=new T.Group(),rim=new T.MeshStandardMaterial({color:0x9ca5b5,roughness:1}),inner=new T.MeshStandardMaterial({color:0x3f4554,roughness:1});
@@ -79,28 +79,96 @@ makeMoonCraterSet(){
  }
 
 }
+
+makeZombieGraveyard(){
+ const graveGroup=new T.Group();this.scene.add(graveGroup);graveGroup.visible=false;this.zombieGraveyard=graveGroup;this.zombieProps=[];
+ const headstone=new T.MeshStandardMaterial({color:0x626e65,roughness:.98});
+ const tombDark=new T.MeshStandardMaterial({color:0x313d38,roughness:.96});
+ const deadWood=new T.MeshStandardMaterial({color:0x31302b,roughness:1});
+ const witchFire=new T.MeshBasicMaterial({color:0xb1ff72,transparent:true,opacity:.76,depthWrite:false});
+ const graveGeo=new T.BoxGeometry(1.05,2.1,.42),crossGeo=new T.BoxGeometry(.37,2.3,.40),crossArm=new T.BoxGeometry(1.2,.35,.4);
+ const treeGeo=new T.CylinderGeometry(.13,.5,5,6),twigGeo=new T.CylinderGeometry(.08,.2,2.9,5);
+ const orbGeo=new T.SphereGeometry(.38,8,6);
+ for(let i=0;i<60;i++){
+  const group=new T.Group(),side=i%2?-1:1,dist=12+(i%6)*5.5,z=-265+i*5.7;
+  group.position.set(side*dist,.22,z);
+  if(i%5===0){
+   const trunk=new T.Mesh(treeGeo,deadWood);trunk.position.y=2.1;trunk.rotation.z=side*.09;group.add(trunk);
+   for(let j=0;j<3;j++){const branch=new T.Mesh(twigGeo,deadWood);branch.position.set((j-1)*.52,4.0+j*.28,0);branch.rotation.z=(j-1)*.95;group.add(branch)}
+  }else if(i%5===1){
+   const stem=new T.Mesh(crossGeo,headstone),bar=new T.Mesh(crossArm,headstone);stem.position.y=1.18;bar.position.y=1.65;group.add(stem,bar);
+  }else{
+   const slab=new T.Mesh(graveGeo,i%3?tombDark:headstone);slab.position.y=1.05;slab.rotation.z=.07*(i%3-1);group.add(slab);
+  }
+  if(i%4===0){
+   const fire=new T.Mesh(orbGeo,witchFire);fire.position.set(side*.8,1.3,-.4);group.add(fire);group.userData.fire=fire;
+  }
+  graveGroup.add(group);this.zombieProps.push({group,z});
+ }
+ const moon=new T.Mesh(new T.SphereGeometry(1,20,16),new T.MeshBasicMaterial({color:0xe9f0b5,transparent:true,opacity:.93,fog:false}));
+ moon.position.set(-62,73,-210);moon.scale.setScalar(19);graveGroup.add(moon);this.zombieMoon=moon;
+}
+updateZombie(dt,travel,weatherName='HAUNTED'){
+ this.time+=dt;this.weather=weatherName;
+ const thick=weatherName==='GRAVE_FOG',blood=weatherName==='BLOOD_RAIN',eclipse=weatherName==='ECLIPSE';
+ this.roadTex.offset.y=-travel*.26;this.roadBump.offset.y=this.roadTex.offset.y;
+ const offset=travel*32;for(const p of this.props){const span=p.span,min=-280;p.mesh.position.z=min+(((p.startZ-min+offset)%span)+span)%span}
+ for(let i=0;i<this.zombieProps.length;i++){
+  const prop=this.zombieProps[i],p=prop.group;
+  p.position.z=-280+(((prop.z+280+offset)%342)+342)%342;
+  if(p.userData.fire){const f=p.userData.fire;f.scale.setScalar(.78+Math.sin(this.time*5+i)*.3)}
+ }
+ this.scrollUniform.value=travel*32;
+ this.skyMesh.position.set(0,0,-80);
+ this.skyMat.uniforms.top.value.set(eclipse?0x08070b:blood?0x25090f:0x08151b);
+ this.skyMat.uniforms.horizon.value.set(eclipse?0x4b111e:blood?0x78252d:0x283b32);
+ this.skyMat.uniforms.low.value.set(eclipse?0x241318:blood?0x3f1b1e:0x1d2b26);
+ this.dayStrength=.18;
+ this.starField.material.opacity=thick?.05:blood?.12:.35;
+ this.scene.fog.color.set(thick?0x5e756b:blood?0x501b25:eclipse?0x27121c:0x273b32);
+ this.scene.fog.density=thick?.024:blood?.013:eclipse?.014:.009;
+ const lightning=blood||eclipse?Math.sin(this.time*4.25)*Math.sin(this.time*14.1)>.91:Math.sin(this.time*4.2)>.987;
+ this.sun.intensity=lightning?4.8:thick?.55:.9;
+ this.sun.color.set(lightning?0xe7fff1:blood?0xca4a66:0xb6e5c4);
+ this.sun.position.set(-66,71,-105);
+ this.ambient.intensity=lightning?2.1:.7;
+ this.ambient.color.set(blood?0xa35b70:0x7baf9c);
+ this.zombieMoon.material.color.set(eclipse?0xb44546:blood?0xcf6c79:0xe9f0b5);
+ this.zombieMoon.scale.setScalar(eclipse?23:19);
+ this.zombieGraveyard.visible=true;
+ this.moonCraterGroup.visible=false;this.moonEffects.visible=false;this.earthDisc.visible=false;
+ this.sunDisc.visible=false;this.moonDisc.visible=false;this.clouds.visible=false;this.dustCloud.visible=false;
+ this.particleSystem.visible=blood;
+ if(blood){
+  const arr=this.weatherPositions;
+  for(let i=0;i<arr.length;i+=3){arr[i]+=dt*2;arr[i+1]-=dt*24;arr[i+2]+=dt*6;if(arr[i+1]<0)arr[i+1]+=34;if(arr[i+2]>12)arr[i+2]-=110}
+  this.particleSystem.material.color.set(0xfa5b6d);
+  this.particleSystem.material.size=.16;this.weatherGeometry.attributes.position.needsUpdate=true;
+ }
+}
 setWorldMode(mode){
- const moon=mode==='moon';if(this.worldMode===(moon?'moon':'desert'))return;
- this.worldMode=moon?'moon':'desert';this._styleApplied=false;this.setStyle('real');
- this.moonCraterGroup.visible=moon;this.earthDisc.visible=moon;this.moonEffects.visible=moon;if(this.desertSigns)this.desertSigns.visible=!moon;
- this.instanced[1].visible=!moon;this.instanced[2].visible=!moon;
- this.clouds.visible=!moon;this.dustCloud.visible=false;this.particleSystem.visible=false;
- this.sunDisc.visible=!moon;this.moonDisc.visible=!moon;
- this.starField.material.opacity=moon?1:0;
- this.terrain.material.map=moon?null:this.sandTex;this.terrain.material.needsUpdate=true;
- this.roadMaterial.map=moon?null:this.roadTex;this.roadMaterial.bumpMap=moon?null:this.roadBump;this.roadMaterial.needsUpdate=true;
- this.roadMaterial.color.set(moon?0x656979:0xffffff);
- this.rockMaterial.color.set(moon?0xbcc5d5:0xf1dfd0);
- this.lineMaterial.color.set(moon?0x77edff:0xfceac2);
- this.lineMaterial.emissive.set(moon?0x3cc3ff:0x544124);
+ const moon=mode==='moon',zombie=mode==='zombie',target=zombie?'zombie':moon?'moon':'desert';if(this.worldMode===target)return;
+ this.worldMode=target;this._styleApplied=false;this.setStyle('real');
+ this.moonCraterGroup.visible=moon;this.earthDisc.visible=moon;this.moonEffects.visible=moon;this.zombieGraveyard.visible=zombie;if(this.desertSigns)this.desertSigns.visible=!moon;
+ this.instanced[1].visible=!moon&&!zombie;this.instanced[2].visible=!moon&&!zombie;
+ this.clouds.visible=!moon&&!zombie;this.dustCloud.visible=false;this.particleSystem.visible=false;
+ this.sunDisc.visible=!moon&&!zombie;this.moonDisc.visible=!moon&&!zombie;
+ this.starField.material.opacity=moon?1:zombie?.35:0;
+ this.terrain.material.map=moon||zombie?null:this.sandTex;this.terrain.material.needsUpdate=true;
+ this.roadMaterial.map=moon||zombie?null:this.roadTex;this.roadMaterial.bumpMap=moon||zombie?null:this.roadBump;this.roadMaterial.needsUpdate=true;
+ this.roadMaterial.color.set(zombie?0x343b37:moon?0x656979:0xffffff);
+ this.rockMaterial.color.set(zombie?0x4d6453:moon?0xbcc5d5:0xf1dfd0);
+ this.lineMaterial.color.set(zombie?0xa6c886:moon?0x77edff:0xfceac2);
+ this.lineMaterial.emissive.set(zombie?0x2d531a:moon?0x3cc3ff:0x544124);
  const cols=this.terrainGeometry.getAttribute('color'),pos=this.terrainGeometry.getAttribute('position');
  for(let i=0;i<cols.count;i++){
   const y=pos.getY(i),v=rand(i*11);
-  const c=new T.Color(moon?(y>18?'#8a8e9b':y>7?'#8e929e':'#727987'):(y>18?'#8f7466':y>7?'#b99972':'#d3a773'));
+  const c=new T.Color(zombie?(y>18?'#384d45':y>7?'#445548':'#36483f'):moon?(y>18?'#8a8e9b':y>7?'#8e929e':'#727987'):(y>18?'#8f7466':y>7?'#b99972':'#d3a773'));
   c.multiplyScalar(.82+.22*v);cols.setXYZ(i,c.r,c.g,c.b)
  }
  cols.needsUpdate=true;
- this.dayStrength=moon?.36:1;
+ this.dayStrength=zombie?.18:moon?.36:1;
+ if(zombie){this.scene.fog.color.set(0x273b32);this.scene.fog.density=.009;this.sun.color.set(0xb6e5c4);this.sun.intensity=.9;this.sun.position.set(-66,71,-105);this.ambient.color.set(0x7baf9c);this.ambient.intensity=.7}
  if(moon){
   this.scene.fog.color.set(0x12162d);this.scene.fog.density=.0022;
   this.sun.color.set(0xd7e2ff);this.sun.intensity=2.15;
@@ -193,7 +261,7 @@ setQuality(q){if(this._qualityApplied&&this.quality===q)return;this._qualityAppl
 setStyle(style){if(this._styleApplied&&this.style===style)return;this._styleApplied=true;this.style=style;const comic=style==='comic';this.roadMaterial.map=comic?null:this.roadTex;this.roadMaterial.bumpMap=comic?null:this.roadBump;this.terrain.material.map=comic?null:this.sandTex;this.terrain.material.needsUpdate=true;this.roadMaterial.color.set(comic?'#8194b6':'#ffffff');this.roadMaterial.needsUpdate=true;this.rockMaterial.color.set(comic?'#d3978f':'#f1dfd0');this.rockMaterial.map=comic?null:this.mineralTex;this.rockMaterial.needsUpdate=true;this.cactusMaterial.color.set(comic?'#37b896':'#4e7965');this.leafMaterial.color.set(comic?'#9be06e':'#91a36a');this.sun.color.set(comic?'#fff5cf':'#ffdfb5');this.terrain.material.roughness=comic?1:.98;this.dustMats.forEach(m=>m.color.set(comic?'#f0c59a':'#e1ba86'));
 const cols=this.terrainGeometry.getAttribute('color');const pos=this.terrainGeometry.getAttribute('position');for(let i=0;i<cols.count;i++){const y=pos.getY(i),snow=this.terrainSnow[i],v=rand(i*11);const c=new T.Color(snow?(comic?'#fff5ff':'#e7e4dc'):comic?(y>18?'#ba9dc4':y>7?'#eab276':'#f1cb85'):(y>18?'#8f7466':y>7?'#b99972':'#d3a773'));c.multiplyScalar(.91+.15*v);cols.setXYZ(i,c.r,c.g,c.b)}cols.needsUpdate=true}
 applySky(dayStrength,dustStrength){const comic=this.style==='comic';const nightTop=comic?'#1e2b67':'#07122d',nightHorizon=comic?'#5a578a':'#1f2847',nightLow=comic?'#403a6e':'#1d2138';const dayTop=comic?'#6acbfc':'#326aaa',dayHorizon=comic?'#ffd3ac':'#efba80',dayLow=comic?'#ffbe8e':'#d7b48b';const dustTint=comic?'#f1c28d':'#c99b69';const top=lerpColor(nightTop,dayTop,dayStrength).lerp(new T.Color(dustTint),dustStrength*.35);const hor=lerpColor(nightHorizon,dayHorizon,dayStrength).lerp(new T.Color(dustTint),dustStrength*.65);const low=lerpColor(nightLow,dayLow,dayStrength).lerp(new T.Color(dustTint),dustStrength*.4);this.skyMat.uniforms.top.value.copy(top);this.skyMat.uniforms.horizon.value.copy(hor);this.skyMat.uniforms.low.value.copy(low)}
-update(dt,travel,weatherName='SUN'){if(this.worldMode==='moon'){this.updateMoon(dt,travel,weatherName);return}this.time+=dt;this.roadTex.offset.y=-travel*.26;this.roadBump.offset.y=this.roadTex.offset.y;const offset=travel*32;
+update(dt,travel,weatherName='SUN'){if(this.worldMode==='zombie'){this.updateZombie(dt,travel,weatherName);return}if(this.worldMode==='moon'){this.updateMoon(dt,travel,weatherName);return}this.time+=dt;this.roadTex.offset.y=-travel*.26;this.roadBump.offset.y=this.roadTex.offset.y;const offset=travel*32;
  for(const p of this.props){const span=p.span;const min=-280; p.mesh.position.z=min+(((p.startZ-min+offset)%span)+span)%span;}
  // All instanced terrain decorations scroll in the vertex shader: no CPU matrix uploads.\n updateRoadsideDetail(this,travel);\n this.skyMesh.position.set(0,0,-80);
 // Start at midday. A full cycle is readable within roughly 110 seconds of driving.
