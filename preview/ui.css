@@ -26,3 +26,33 @@
 .refined-credits p{font-size:14px;line-height:1.75;color:#f0ecf4}
 .refined-ending .credits-actions button{flex:1}
 @media (prefers-reduced-motion:reduce){.ending-hero,.ending-princess,.ending-heart{animation:none!important}}
+
+
+/* STAR RUSH NEXT 7.0.0.1.3 – futuristic rescue finale */
+.future-ending{background:linear-gradient(180deg,#071b3d,#233964 53%,#061125 100%)}
+.future-sky{position:absolute;inset:0 0 43%;overflow:hidden;background:radial-gradient(ellipse at 68% 30%,#9176bf75,transparent 58%),linear-gradient(180deg,#101d46,#445a93 58%,#b87885 90%,#d1a888)}
+.future-stars{position:absolute;inset:0;background-image:radial-gradient(#fff 1px,transparent 1.6px),radial-gradient(#8cf5ff 1px,transparent 1.6px);background-size:47px 59px,79px 71px;background-position:9px 5px,32px 26px;opacity:.65}
+.future-planet{position:absolute;right:9%;top:9%;width:78px;height:78px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#fff5db,#f5c5b8 45%,#8774ac 80%,#343f7b);box-shadow:0 0 38px #f4bfda92,0 0 62px #8acbff65}
+.future-fortress{position:absolute;left:50%;transform:translateX(-50%);bottom:19%;width:240px;height:180px;filter:drop-shadow(0 6px 12px #111b32b0)}
+.future-core{position:absolute;left:51px;right:51px;bottom:0;height:112px;background:linear-gradient(90deg,#667aa5,#d6e5fc 47%,#6e81b6);border:4px solid #53688f;clip-path:polygon(0 18%,15% 0,85% 0,100% 18%,100% 100%,0 100%)}
+.future-spire{position:absolute;bottom:16px;width:62px;height:156px;background:linear-gradient(90deg,#6686ae,#dde9ff 50%,#7288b6);border:3px solid #5c6e9a;clip-path:polygon(17% 100%,17% 28%,50% 0,83% 28%,83% 100%)}
+.future-spire-left{left:2px}.future-spire-right{right:2px}
+.future-bridge{position:absolute;left:35px;right:35px;bottom:72px;height:11px;background:linear-gradient(180deg,#bcefff,#5da8e4);box-shadow:0 0 14px #7fdaff;border-radius:8px}
+.future-crest{position:absolute;left:0;right:0;top:15px;text-align:center;color:#ddfdff;font-size:26px;text-shadow:0 0 12px #76dafa}
+.future-portal{position:absolute;left:50%;bottom:-2px;transform:translateX(-50%);width:59px;height:69px;border-radius:26px 26px 0 0;background:linear-gradient(180deg,#9cf6ff,#233d78 38%,#101e42);box-shadow:0 0 15px #8ceafc,inset 0 0 16px #89eeff;border:3px solid #86ceff}
+.future-window{position:absolute;top:52px;width:12px;height:23px;border-radius:10px;background:#a4f5ff;box-shadow:0 0 8px #6cebff}.fw1{left:14px}.fw2{right:14px}.fw3{left:50%;top:42px}
+.future-landing{position:absolute;left:-9%;right:-9%;bottom:-12%;height:34%;border-radius:50% 50% 0 0;background:linear-gradient(180deg,#4b7395,#274264 45%,#142844)}
+.future-runway{position:absolute;left:7%;right:7%;bottom:7%;height:3px;background:#9bdfff;box-shadow:0 0 12px #6cdbff;transform:perspective(70px) rotateX(5deg)}
+.future-ship{position:absolute;z-index:3;left:28%;bottom:10%;width:139px;height:67px;transform:translateX(-50%);filter:drop-shadow(0 8px 8px #0e1737a0);animation:futureShipHover 4s ease-in-out infinite}
+.ship-body{position:absolute;left:21px;right:21px;top:16px;height:31px;background:linear-gradient(#ecf9ff,#7ca9db 55%,#3c5a96);clip-path:polygon(45% 0,85% 15%,100% 100%,0 100%,15% 15%)}
+.ship-cockpit{position:absolute;left:49px;top:6px;width:40px;height:23px;border-radius:45% 45% 10% 10%;background:linear-gradient(#e9ffff,#4ec8fa);box-shadow:0 0 7px #b8fdff}
+.ship-wing{position:absolute;top:27px;width:57px;height:29px;background:linear-gradient(#d5efff,#5575b2);clip-path:polygon(0 100%,45% 0,100% 65%,80% 100%)}
+.ship-wing-left{left:0}.ship-wing-right{right:0;transform:scaleX(-1)}
+.ship-thruster{position:absolute;top:44px;width:18px;height:24px;border-radius:5px 5px 100% 100%;background:linear-gradient(#b8ffff,#36cfff 60%,transparent);box-shadow:0 0 14px #57ddff}
+.st-left{left:18px}.st-right{right:18px}.ship-light{position:absolute;left:60px;top:36px;width:20px;height:5px;background:#ffb564;box-shadow:0 0 13px #ffbe76}
+.future-princess{position:absolute;z-index:3;left:61%;bottom:6%;height:42%;max-height:162px;filter:drop-shadow(0 6px 7px #0c193e80);animation:futurePrincessWave 4.5s ease-in-out infinite}
+.future-rescue-message{position:absolute;z-index:4;bottom:5px;left:5px;right:5px;text-align:center;color:#fff4d9;font-weight:900;font-size:clamp(11px,3vw,16px);text-shadow:0 2px 6px #10142c;letter-spacing:.7px}
+.future-credits{top:57%}.future-credits .credits-content{animation-duration:31s}.future-credits h1{font-size:clamp(29px,7vw,50px)}
+@keyframes futureShipHover{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-6px)}}
+@keyframes futurePrincessWave{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@media (prefers-reduced-motion:reduce){.future-ship,.future-princess{animation:none!important}}
