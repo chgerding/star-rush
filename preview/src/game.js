@@ -27,23 +27,49 @@ function pause(){if(mode!=='play')return;mode='pause';fire=boost=false;menuButto
 $('pause').onclick=pause;
 function shop(){mode='shop';fire=boost=false;menuButtons(`<h1>HANGAR</h1><p class="desc">Deine Kristalle: ◆ ${coins}</p><button id="weapon" class="secondary">FEUERBALL MK ${gun+1} · ${gun*40} ◆</button><button id="drive" class="secondary">ANTRIEB MK ${motor+1} · ${motor*50} ◆</button><button id="resume" class="primary">MISSION FORTSETZEN</button><button id="mainmenu" class="secondary">HAUPTMENÜ</button>`);$('weapon').onclick=()=>{if(coins>=gun*40){coins-=gun*40;gun++;save();shop()}};$('drive').onclick=()=>{if(coins>=motor*50){coins-=motor*50;motor++;save();shop()}};$('resume').onclick=()=>{panel.hidden=true;mode='play'};$('mainmenu').onclick=home}
 function gameOver(win=false){mode='over';fire=boost=false;menuButtons(`<div class="eyebrow">${win?'10 LEVELS BEZWUNGEN':'MISSION GESCHEITERT'}</div><h1>${win?'SIEG!':'GAME OVER'}</h1><p class="desc">Level ${Math.min(10,level+1)} · Kristalle ◆ ${coins}<br>${win?'Premium-Welt 1 geschafft.':'Lade den letzten Checkpoint und versuche es erneut.'}</p><button id="retry" class="primary">${win?'ERNEUT SPIELEN':'RETRY · CHECKPOINT'}</button><button id="mainmenu" class="secondary">HAUPTMENÜ</button>`);$('retry').onclick=()=>start(win?false:!!readPreview());$('mainmenu').onclick=home}
+function showCredits(){
+ mode='credits';fire=boost=false;engine.loadBoss(-1);$('bossHud').hidden=true;
+ panel.hidden=false;
+ panel.innerHTML=`<div class="final-screen">
+   <div class="rescue-landscape" aria-label="Die Prinzessin wird vor dem Schloss vom Helden befreit">
+    <div class="rescue-sun"></div><div class="castle"><div class="tower left"></div><div class="tower right"></div><div class="castle-body"><div class="castle-gate"></div></div></div>
+    <div class="rescue-hill"></div>
+    <svg class="rescue-characters" viewBox="0 0 360 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+     <g class="rescue-hero"><ellipse cx="92" cy="169" rx="33" ry="7" fill="#15283055"/><path d="M75 143 L73 170 L86 170 L91 150 L96 170 L109 170 L106 142" fill="#273f69"/><path d="M73 105 L108 105 L113 148 L68 148 Z" fill="#52b6a5" stroke="#1b4a60" stroke-width="3"/><path d="M72 105 Q90 88 109 105 L100 115 L80 115 Z" fill="#73e8ce"/><circle cx="90" cy="88" r="20" fill="#f3bd94"/><path d="M70 87 L70 73 Q89 53 111 75 L109 84 Z" fill="#82523b"/><circle cx="84" cy="87" r="2" fill="#284459"/><circle cx="98" cy="87" r="2" fill="#284459"/><path d="M85 97 Q91 102 98 97" fill="none" stroke="#9e6347" stroke-width="2"/><path d="M105 111 L129 145" stroke="#c3d6ef" stroke-width="7" stroke-linecap="round"/><path d="M131 145 L148 157" stroke="#fff1d2" stroke-width="5" stroke-linecap="round"/></g>
+     <g class="rescue-princess"><ellipse cx="250" cy="169" rx="39" ry="7" fill="#15283055"/><path d="M235 109 L262 109 L283 169 L211 169 Z" fill="#ffa4c9" stroke="#d95f97" stroke-width="3"/><path d="M235 128 L224 159 M261 128 L272 158" stroke="#ffe0ec" stroke-width="5"/><path d="M235 112 L229 140 L237 141 M263 112 L271 137 L262 140" stroke="#f7c7a8" stroke-width="10" stroke-linecap="round"/><ellipse cx="249" cy="85" rx="23" ry="27" fill="#f6c89d"/><path d="M223 92 L224 67 Q248 36 275 66 L273 113 L261 103 L266 73 Q249 61 235 74 L236 102 Z" fill="#f5d276"/><path d="M231 63 L238 42 L248 55 L259 41 L267 65 Z" fill="#ffd46f" stroke="#fff3ba" stroke-width="3"/><circle cx="241" cy="88" r="2" fill="#395579"/><circle cx="257" cy="88" r="2" fill="#395579"/><path d="M242 98 Q250 105 258 98" fill="none" stroke="#b65c74" stroke-width="2"/></g>
+     <path class="rescue-heart" d="M178 93 C158 68 142 101 178 122 C214 101 198 68 178 93 Z" fill="#ffb5d7"/>
+    </svg>
+    <div class="rescue-title">DIE PRINZESSIN IST FREI!</div>
+   </div>
+   <div class="credits-scroller"><div class="credits-content"><div class="eyebrow">STAR RUSH · WORLD 1 FINALE</div><h1>GESCHAFFT!</h1>
+   <p>Der Wüstenkaiser ist besiegt. Die Prinzessin ist gerettet!</p>
+   <h2>ABSPANN</h2><p>Ein Abenteuer von STAR RUSH</p>
+   <h3>ENTWICKLUNG</h3><p>Spielidee &amp; Regie: Der Spieler<br>Programmierung &amp; Grafik: STAR RUSH NEXT</p>
+   <h3>MISSION</h3><p>10 Wüsten-Level · 10 unterschiedliche Endgegner</p>
+   <h3>DANKE FÜRS SPIELEN!</h3><p>Fortsetzung in den nächsten Welten ...</p>
+   <div class="version">VERSION ${VERSION} · WELT 1 PREVIEW</div>
+   </div></div>
+   <div class="credits-actions"><button id="creditsAgain" class="primary">NOCHMAL SPIELEN</button><button id="creditsHome" class="secondary">HAUPTMENÜ</button></div>
+ </div>`;
+ $('creditsAgain').onclick=()=>start(false);$('creditsHome').onclick=home;
+}
 function damage(){if(invuln>0)return;hp--;invuln=1.2;showMessage('TREFFER!',.5);if(hp<=0)gameOver(false)}
 function spawnObject(){const r=Math.random(),type=r<LEVELS[difficulty].heart?'heart':r<.4?'gem':r<.74?'crate':'car';objects.push({type,x:(Math.floor(Math.random()*5)-2)*2.12,z:-120,rot:0})}
-function bossStart(){objects=[];bullets=[];shots=[];boss={x:0,z:-48,hp:Math.round((45+level*9)*LEVELS[difficulty].attack),max:Math.round((45+level*9)*LEVELS[difficulty].attack),clock:0,attack:1.55,telegraph:0,pattern:null};engine.loadBoss(level);$('bossHud').hidden=false;showMessage(BOSS_NAMES[level],1.7)}
-function shootBoss(b){const duration=56/29;const next=attackCount++%3;if(next===0){b.pattern={type:'target',targetX:x,time:.78};attackName='ZIELSCHUSS · AUSWEICHEN!'}else if(next===1){const side=(attackCount%2?1:-1),gap=clamp(x+side*2.6,-3.6,3.6);b.pattern={type:'fan',gap,time:.95};attackName='FÄCHERANGRIFF · LÜCKE SUCHEN!'}else{const gap=clamp(x+(attackCount%2?2.4:-2.4),-3.4,3.4);b.pattern={type:'special',gap,time:1.28};attackName='SPEZIALANGRIFF · AUSWEICHEN!'}attackAt=performance.now()+b.pattern.time*1000;const tele=$('telegraph');tele.textContent=attackName;tele.style.color='#ffe68b';}
-function bossFire(b){const p=b.pattern;if(!p)return;const dist=55,v=29*LEVELS[difficulty].attack;if(p.type==='target'){// Aiming is frozen at warning; player can dodge after firing
-for(const dx of [-.38,.38]){const tx=clamp(p.targetX+dx,-5.3,5.3);bullets.push({x:b.x+dx*.6,z:-48,vx:(tx-(b.x+dx*.6))/dist*v,vz:v,r:.36})}}
+function bossStart(){objects=[];bullets=[];shots=[];const bossHp=Math.round((82+level*19)*LEVELS[difficulty].attack*(1+Math.max(0,gun-1)*.14));boss={x:0,z:-48,hp:bossHp,max:bossHp,clock:0,attack:1.15,telegraph:0,pattern:null};engine.loadBoss(level);$('bossHud').hidden=false;showMessage(BOSS_NAMES[level],1.7)}
+function shootBoss(b){const next=attackCount++%3;if(next===0){b.pattern={type:'target',targetX:x,time:.78};attackName='ZIELSCHUSS · AUSWEICHEN!'}else if(next===1){const side=(attackCount%2?1:-1),gap=clamp(x+side*2.6,-3.6,3.6);b.pattern={type:'fan',gap,time:.95};attackName='FÄCHERANGRIFF · LÜCKE SUCHEN!'}else{const gap=clamp(x+(attackCount%2?2.4:-2.4),-3.4,3.4);b.pattern={type:'special',gap,time:1.28};attackName='SPEZIALANGRIFF · AUSWEICHEN!'}attackAt=performance.now()+b.pattern.time*1000;const tele=$('telegraph');tele.textContent=attackName;tele.style.color='#ffe68b';}
+function bossFire(b){const p=b.pattern;if(!p)return;const dist=55,v=36*LEVELS[difficulty].attack;if(p.type==='target'){// Aim locked at launch; the player can evade during flight.
+const aimX=x;for(const dx of [-1.12,0,1.12]){const tx=clamp(aimX+dx,-5.3,5.3);bullets.push({x:b.x+dx*.16,z:-48,vx:(tx-(b.x+dx*.16))/dist*v,vz:v,r:.39})}}
 else{const spread=[-5.8,-4.4,-3.0,-1.6,-.2,1.2,2.6,4.0,5.4];for(const tx of spread){if(Math.abs(tx-p.gap)<2.05)continue;bullets.push({x:b.x,z:-48,vx:(tx-b.x)/dist*v,vz:v,r:p.type==='special'?.62:.35,special:p.type==='special'})}}
 b.pattern=null;$('telegraph').textContent='';}
-function completeBoss(){coins+=100+level*24;level++;hp=Math.min(maxHp(),hp+2);engine.loadBoss(-1);boss=null;bullets=[];shots=[];$('bossHud').hidden=true;if(level>=10){save();gameOver(true)}else{save();showMessage('CHECKPOINT GESPEICHERT',1.4);shop()}}
+function completeBoss(){coins+=100+level*24;level++;hp=Math.min(maxHp(),hp+1);engine.loadBoss(-1);boss=null;bullets=[];shots=[];$('bossHud').hidden=true;if(level>=10){save();showCredits()}else{save();showMessage('CHECKPOINT GESPEICHERT',1.4);shop()}}
 const weatherNames=['SUN','SUN','RAIN','FOG','SUN','HAIL','SUN','SNOW'];function update(dt){if(mode!=='play')return;const speed=(boost?1.75:1)*(1+motor*.045),run=dt*speed;travel+=run;weather=weatherNames[Math.floor(travel/19+level*.4)%weatherNames.length];x+=(steer*4.5-x)*Math.min(1,dt*9);invuln=Math.max(0,invuln-dt);spawnTimer-=run;shotTimer-=dt;
-if(!boss){bossTimer+=run;if(spawnTimer<=0){spawnObject();spawnTimer=.75}if(bossTimer>=18){bossTimer=0;bossStart()}}
-if(fire&&shotTimer<=0){shots.push({x,z:5,v:68});shotTimer=.27/Math.sqrt(gun)}
-for(const o of objects){o.z+=dt*31*speed;if(o.z>5.3&&o.z<8.5&&Math.abs(o.x-x)<1.07){o.dead=true;if(o.type==='heart')hp=Math.min(maxHp(),hp+1);else if(o.type==='gem')coins+=5;else damage()}}
+if(!boss){bossTimer+=run;if(spawnTimer<=0){spawnObject();spawnTimer=.62}if(bossTimer>=18){bossTimer=0;bossStart()}}
+if(fire&&shotTimer<=0){shots.push({x,z:5,v:68});shotTimer=.31/Math.sqrt(gun)}
+for(const o of objects){o.z+=dt*31*speed;if(o.z>5.0&&o.z<9.0&&Math.abs(o.x-x)<1.22){o.dead=true;if(o.type==='heart')hp=Math.min(maxHp(),hp+1);else if(o.type==='gem')coins+=5;else damage()}}
 for(const s of shots){s.z-=dt*s.v;for(const o of objects){if(!o.dead&&o.type!=='gem'&&o.type!=='heart'&&Math.abs(s.z-o.z)<1.2&&Math.abs(s.x-o.x)<1.3){o.dead=s.dead=true;coins+=3;engine.flash(new (engine.player.group.position.constructor)(o.x,.7,o.z))}}
-if(boss&&s.z<=-46&&!s.dead&&Math.abs(s.x-boss.x)<2.2+level*.018){boss.hp-=gun;s.dead=true;engine.flash(new (engine.player.group.position.constructor)(s.x,1.5,-47));if(boss.hp<=0){completeBoss();break}}if(s.z<-132)s.dead=true}
-if(boss){boss.clock+=dt;boss.x=Math.sin(boss.clock*(.75+level*.055))*3.3;boss.attack-=dt;if(boss.pattern){boss.pattern.time-=dt;if(boss.pattern.time<=0)bossFire(boss)}else if(boss.attack<=0){shootBoss(boss);boss.attack=2.1/LEVELS[difficulty].attack}}
-for(const b of bullets){b.x+=b.vx*dt;b.z+=b.vz*dt;if(b.z>5.4&&b.z<8.8&&Math.abs(b.x-x)<(.83+b.r)){b.dead=true;damage()}if(b.z>17)b.dead=true}
+if(boss&&s.z<=-46&&!s.dead&&Math.abs(s.x-boss.x)<2.2+level*.018){boss.hp-=gun;s.dead=true;engine.flash(new (engine.player.group.position.constructor)(s.x,1.5,-47));if(boss.hp<=0){mode='explosion';fire=boost=false;bullets=[];shots=[];$('bossHud').hidden=true;engine.explodeBoss(boss.x,-48);showMessage('BOSS ZERSTÖRT!',1.35);window.setTimeout(()=>{if(mode==='explosion')completeBoss()},1800);break}}if(s.z<-132)s.dead=true}
+if(boss){boss.clock+=dt;boss.x=Math.sin(boss.clock*(.75+level*.055))*3.3;boss.attack-=dt;if(boss.pattern){boss.pattern.time-=dt;if(boss.pattern.time<=0)bossFire(boss)}else if(boss.attack<=0){shootBoss(boss);boss.attack=(boss.hp<boss.max*.5?1.32:1.75)/LEVELS[difficulty].attack}}
+for(const b of bullets){b.x+=b.vx*dt;b.z+=b.vz*dt;if(b.z>5.0&&b.z<9.0&&Math.abs(b.x-x)<(1.0+b.r)){b.dead=true;damage()}if(b.z>17)b.dead=true}
 objects=objects.filter(o=>!o.dead&&o.z<17);shots=shots.filter(s=>!s.dead);bullets=bullets.filter(b=>!b.dead);
 if(boss){$('bossBar').style.width=100*clamp(boss.hp/boss.max,0,1)+'%';$('bossPercent').textContent=Math.round(100*clamp(boss.hp/boss.max,0,1))+'%';$('bossName').textContent=BOSS_NAMES[level]+' · '+(level+1)+'/10'} }
 function drawOverlay(){ctx.clearRect(0,0,390,844);if(notice&&performance.now()>noticeUntil){$('banner').style.opacity=0;notice=''}$('healthNum').textContent=hp+'/'+maxHp();$('healthBar').style.width=100*clamp(hp/maxHp(),0,1)+'%';$('healthBar').style.background=hp/maxHp()<.34?'#ff536e':'linear-gradient(90deg,#23bd91,#86ffd1)';$('money').textContent='◆ '+coins;$('level').textContent='WELT 1 · LEVEL '+Math.min(10,level+1)+' · '+(style==='comic'?'COMIC':'REAL')}
