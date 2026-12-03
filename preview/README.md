@@ -1,4 +1,4 @@
-# STAR RUSH – World 1 Next-Gen Preview · 7.0.0.0.1
+# STAR RUSH – World 1 Next-Gen Preview · 7.0.0.0.2
 
 Isolierte spielbare Vorschau: `https://chgerding.github.io/star-rush/preview/`
 
@@ -30,3 +30,8 @@ Die Vorschau enthält die 10 Level der Wüstenwelt mit drei Bossfamilien, levela
 5. Leistung: Browser-Konsole und FPS prüfen; Renderqualität reduziert bei dauerhaft niedriger Bildrate
 
 Eine visuelle Abnahme auf einem echten iPhone ist zusätzlich erforderlich.
+## 7.0.0.0.2
+- Zehn neue, deutlich verschieden aufgebaute Wüstenbosse (Buggy, Panzer, Doppelturm, Hover, Spinnenläufer, Raketenwagen, Bohrer, Artillerie, Railgun und Festung)
+- Erhöhter Boss-Widerstand und mehr Treffergefahr mit weiterhin ausweichbaren Salven
+- Explosionsphase mit 3D-Trümmerteilen nach Bossbesiegung
+- Animierte Rettung der Prinzessin und Abspann nach Level 10 (Welt-1-Vorschau)
