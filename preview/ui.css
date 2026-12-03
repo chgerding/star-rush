@@ -29,3 +29,22 @@
 @keyframes droneHover{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
 
 .ship-grid{display:grid;grid-template-columns:1fr;gap:8px}.ship-grid button small{display:block;opacity:.82;margin-top:4px;font-size:10px}.menu-content .desc strong{color:#fff3d0}
+
+/* Vehicle selector: horizontal swipe is the primary interaction; arrows indicate available choices. */
+.ship-carousel{position:relative;display:grid;grid-template-columns:30px minmax(0,1fr) 30px;grid-template-rows:auto auto auto;align-items:center;width:100%;min-height:222px;padding:8px 4px 5px;border:1px solid #88bce766;border-radius:20px;background:radial-gradient(ellipse at 50% 35%,#3262819c,#0c233de8 72%);box-shadow:inset 0 1px #effaff26,0 12px 25px #0005;touch-action:pan-y;user-select:none;overflow:hidden;cursor:grab}
+.ship-carousel:focus-visible{outline:2px solid #8ceeff;outline-offset:3px}
+.ship-chevron{font-size:27px;font-weight:900;color:#b5efff;text-align:center;text-shadow:0 0 15px #54d6ffbb;pointer-events:none;animation:swipeArrow 2s ease-in-out infinite}
+.ship-chevron.left{grid-column:1;grid-row:1}.ship-chevron.right{grid-column:3;grid-row:1;animation-delay:1s}
+.ship-slide{grid-column:2;grid-row:1;min-width:0;text-align:center;pointer-events:none}
+.ship-visual{height:113px;margin:auto;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 10px 12px #020e1cb0)}
+.ship-visual svg{display:block;width:100%;max-width:250px;height:113px}
+.ship-model-name{font-size:17px;font-weight:950;letter-spacing:1.9px;color:#f6fbff}
+.ship-model-weapon{font-size:10px;font-weight:850;letter-spacing:1.2px;color:#91e7ff;margin-top:3px}
+.ship-model-info{font-size:10px;color:#d9e3ed;margin:3px 4px 4px;line-height:1.35}
+.ship-dots{grid-column:1 / 4;grid-row:2;display:flex;justify-content:center;gap:7px;margin:6px 0 3px;pointer-events:none}
+.ship-dots span{width:7px;height:7px;border-radius:50%;background:#7d94b0;box-shadow:inset 0 0 2px #091c2a}
+.ship-dots span.active{width:21px;border-radius:9px;background:#a2efff;box-shadow:0 0 9px #79e1ff80}
+.ship-swipe-hint{grid-column:1 / 4;grid-row:3;text-align:center;font-size:9px;font-weight:800;letter-spacing:.9px;color:#afd2e7}
+@keyframes swipeArrow{0%,100%{opacity:.55;transform:translateX(0)}50%{opacity:1;transform:translateX(3px)}}
+@media(max-height:820px){#menu .menu-content{gap:7px;padding-top:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom))}#menu h1{font-size:clamp(39px,10vw,62px)}#menu .lead{margin:0}#menu .desc{font-size:11px;line-height:1.35}#menu .ship-carousel{min-height:181px;padding-top:3px}#menu .ship-visual,#menu .ship-visual svg{height:84px}#menu .ship-model-name{font-size:15px}#menu .ship-model-info{font-size:9px}#menu .choice button{padding:9px 5px}#menu .primary,#menu .secondary{padding:10px}}
+@media(prefers-reduced-motion:reduce){.ship-chevron{animation:none}}
