@@ -154,3 +154,18 @@ body.moon-world #hud .health{border-color:#9df2ff70}
 @keyframes alienRaiseSign{0%{transform:rotate(-25deg) scale(0)}75%{transform:rotate(8deg) scale(1.12)}100%{transform:rotate(-8deg) scale(1)}}
 @media(max-width:370px){.alien-finale .alien-princess-svg{left:66%;width:92px}.alien-helper{left:40%}.alien-helper-sign{width:93px;left:-30px;font-size:9px}.alien-finale .alien-rescue-heart{left:54%;width:44px}}
 @media(prefers-reduced-motion:reduce){.alien-finale .alien-princess-svg,.alien-finale .alien-rescue-heart,.alien-helper,.alien-helper-sign{animation:none!important}.alien-helper{opacity:1}.alien-helper-sign{transform:rotate(-8deg) scale(1)}}
+
+/* 7.0.0.2.4: Critical layout correction — rescue sky must be absolutely positioned.
+   Previously .alien-sky{position:relative} replaced .credits-top's absolute layout. */
+.alien-finale .credits-top.alien-sky{position:absolute;inset:0 0 48%;width:100%;height:auto;overflow:hidden}
+.alien-finale.alien-intro .credits-top.alien-sky{inset:0;width:100%;height:100%}
+.alien-finale.alien-intro .credits-scroll,
+.alien-finale.alien-intro .credits-actions{display:none!important}
+.alien-finale.alien-intro .alien-princess-svg{left:58%;bottom:14%;width:clamp(120px,32vw,200px);height:auto;max-height:60%;filter:drop-shadow(0 0 28px #87ffe1aa)}
+.alien-finale.alien-intro .alien-rescue-heart{left:44%;bottom:42%;width:clamp(56px,16vw,86px);height:auto;filter:drop-shadow(0 0 28px #b1ffe9)}
+.alien-finale.alien-intro .hero-ship{left:27%;bottom:22%}
+.alien-finale.alien-intro .alien-helper{bottom:15%;left:44%;transform-origin:bottom center}
+.alien-finale.alien-intro .alien-caption{bottom:calc(30px + env(safe-area-inset-bottom));padding:5px 8px;font-size:clamp(12px,3vw,19px);color:#e0fff8;text-shadow:0 0 12px #00b48d,0 2px 6px #000}
+.alien-finale:not(.alien-intro) .alien-credits .credits-content{animation:creditsRoll 36s linear both}
+@media(max-width:370px){.alien-finale.alien-intro .alien-princess-svg{left:59%;width:114px}.alien-finale.alien-intro .alien-rescue-heart{left:48%}}
+@media(prefers-reduced-motion:reduce){.alien-finale.alien-intro .hero-ship{animation:none!important}}
