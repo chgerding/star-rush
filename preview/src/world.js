@@ -77,7 +77,7 @@ update(dt,travel,weatherName='SUN'){this.time+=dt;this.roadTex.offset.y=-travel*
  // All instanced terrain decorations scroll in the vertex shader: no CPU matrix uploads.\n updateRoadsideDetail(this,travel);\n this.skyMesh.position.set(0,0,-80);
 // Start at midday. A full cycle is readable within roughly 110 seconds of driving.
  this.dayPhase=(travel*.0092)%1;const ang=this.dayPhase*Math.PI*2+Math.PI*.50;
- const altitude=Math.sin(ang),dayStrength=clamp((altitude+.22)/1.20,0,1),nightStrength=1-dayStrength;
+ const altitude=Math.sin(ang),dayStrength=clamp((altitude+.22)/1.20,0,1),nightStrength=1-dayStrength;this.dayStrength=dayStrength;
  // A single dust front approaches, surrounds the car briefly and then leaves.
  const dustMoment=travel%96;const dustApproach=clamp((dustMoment-38)/10,0,1),dustRetreat=1-clamp((dustMoment-61)/12,0,1);
  const cloudStrength=clamp(Math.min(dustApproach,dustRetreat),0,1);const dustStrength=cloudStrength;
