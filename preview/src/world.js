@@ -41,7 +41,7 @@ function celestialTexture(kind){
 
 export class DesertWorld{
 constructor(scene){this.scene=scene;this.style='real';this.quality='balanced';this.time=0;this.weather='SUN';this.props=[];this.scatters=[];this.dayPhase=0;this.lastScatterUpdate=-1;this.cachedFogDensity=0;this.scrollUniform={value:0};
-this.sandTex=texture('sand');this.roadTex=texture('road');this.roadTex.repeat.set(1,28);
+this.worldMode='desert';this.lunarCraters=[];this.sandTex=texture('sand');this.roadTex=texture('road');this.roadTex.repeat.set(1,28);
 this.sandMaterial=material(0xffffff,.94);this.sandMaterial.map=this.sandTex;this.roadMaterial=material(0xe4e4e6,.9);this.roadMaterial.map=this.roadTex;this.roadMaterial.bumpMap=this.roadTex;this.roadMaterial.bumpScale=.04;
 this.rockMaterial=material(0x9e7e61,.93);this.cactusMaterial=material(0x4e7965,.85);this.leafMaterial=material(0x91a36a,.8);this.lineMaterial=new T.MeshStandardMaterial({color:0xfceac2,roughness:.7,emissive:0x544124,emissiveIntensity:.13});applyDetailedMaterials(this);
 this.sun=new T.DirectionalLight(0xffdfb5,3.9);this.sun.position.set(-58,73,-110);this.sun.castShadow=true;this.sun.shadow.mapSize.set(2048,2048);Object.assign(this.sun.shadow.camera,{left:-28,right:28,top:30,bottom:-30,near:1,far:260});this.sun.shadow.bias=-.00018;scene.add(this.sun);
@@ -49,7 +49,63 @@ this.ambient=new T.HemisphereLight(0xcbe7fb,0x776b51,1.95);scene.add(this.ambien
 this.skyMesh=this.createSky();scene.add(this.skyMesh);
 this.sunDisc=new T.Sprite(new T.SpriteMaterial({map:celestialTexture('sun'),color:0xffffff,fog:false,depthWrite:false,transparent:true,opacity:1}));this.sunDisc.scale.set(27,27,1);scene.add(this.sunDisc);
 this.moonDisc=new T.Sprite(new T.SpriteMaterial({map:celestialTexture('moon'),color:0xffffff,fog:false,depthWrite:false,transparent:true,opacity:0}));this.moonDisc.scale.set(21,21,1);scene.add(this.moonDisc);
-this.makeStars();this.terrain=this.makeTerrain();scene.add(this.terrain);this.makeRoad();this.makeProps();for(const b of this.scatters){enableInstanceScrolling(b.mesh.material,this.scrollUniform);b.mesh.castShadow=false;b.mesh.receiveShadow=false}createRoadsideDetail(this);this.makeWeather();this.makeClouds();this.makeDustCloud();this.setStyle('real');this.setQuality('balanced');}
+this.makeStars();this.terrain=this.makeTerrain();scene.add(this.terrain);this.makeRoad();this.makeProps();for(const b of this.scatters){enableInstanceScrolling(b.mesh.material,this.scrollUniform);b.mesh.castShadow=false;b.mesh.receiveShadow=false}createRoadsideDetail(this);this.makeWeather();this.makeClouds();this.makeDustCloud();this.makeMoonCraterSet();this.setStyle('real');this.setQuality('balanced');}
+
+makeMoonCraterSet(){
+ const group=new T.Group(),rim=new T.MeshStandardMaterial({color:0x9ca5b5,roughness:1}),inner=new T.MeshStandardMaterial({color:0x3f4554,roughness:1});
+ for(let i=0;i<36;i++){
+  const side=i%2?-1:1,depth=-265+i*9.4,dist=13+(i%6)*6.8,radius=1.6+(i%5)*.8;
+  const item=new T.Group();item.position.set(side*dist,.22,depth);
+  const torus=new T.Mesh(new T.TorusGeometry(radius,.27,7,30),rim);torus.rotation.x=-Math.PI/2;item.add(torus);
+  const floor=new T.Mesh(new T.CircleGeometry(radius*.86,24),inner);floor.rotation.x=-Math.PI/2;floor.position.y=-.09;item.add(floor);
+  group.add(item);this.lunarCraters.push({mesh:item,z:depth});
+ }
+ this.scene.add(group);this.moonCraterGroup=group;group.visible=false;
+ const earth=new T.Mesh(new T.SphereGeometry(1,28,20),new T.MeshStandardMaterial({color:0x457add,emissive:0x1d408e,emissiveIntensity:.75,roughness:1}));
+ earth.position.set(79,74,-250);earth.scale.setScalar(28);this.scene.add(earth);earth.visible=false;this.earthDisc=earth;
+}
+setWorldMode(mode){
+ const moon=mode==='moon';if(this.worldMode===(moon?'moon':'desert'))return;
+ this.worldMode=moon?'moon':'desert';this._styleApplied=false;this.setStyle('real');
+ this.moonCraterGroup.visible=moon;this.earthDisc.visible=moon;
+ this.instanced[1].visible=!moon;this.instanced[2].visible=!moon;
+ this.clouds.visible=!moon;this.dustCloud.visible=false;this.particleSystem.visible=false;
+ this.sunDisc.visible=!moon;this.moonDisc.visible=!moon;
+ this.starField.material.opacity=moon?1:0;
+ this.terrain.material.map=moon?null:this.sandTex;this.terrain.material.needsUpdate=true;
+ this.roadMaterial.map=moon?null:this.roadTex;this.roadMaterial.bumpMap=moon?null:this.roadBump;this.roadMaterial.needsUpdate=true;
+ this.roadMaterial.color.set(moon?0x656979:0xffffff);
+ this.rockMaterial.color.set(moon?0xbcc5d5:0xf1dfd0);
+ this.lineMaterial.color.set(moon?0x77edff:0xfceac2);
+ this.lineMaterial.emissive.set(moon?0x3cc3ff:0x544124);
+ const cols=this.terrainGeometry.getAttribute('color'),pos=this.terrainGeometry.getAttribute('position');
+ for(let i=0;i<cols.count;i++){
+  const y=pos.getY(i),v=rand(i*11);
+  const c=new T.Color(moon?(y>18?'#8a8e9b':y>7?'#8e929e':'#727987'):(y>18?'#8f7466':y>7?'#b99972':'#d3a773'));
+  c.multiplyScalar(.82+.22*v);cols.setXYZ(i,c.r,c.g,c.b)
+ }
+ cols.needsUpdate=true;
+ this.dayStrength=moon?.36:1;
+ if(moon){
+  this.scene.fog.color.set(0x12162d);this.scene.fog.density=.0022;
+  this.sun.color.set(0xd7e2ff);this.sun.intensity=2.15;
+  this.sun.position.set(-80,110,-115);
+  this.ambient.color.set(0x819fc8);this.ambient.groundColor.set(0x2a2a3a);this.ambient.intensity=1.45;
+ }
+}
+updateMoon(dt,travel){
+ this.time+=dt;this.roadTex.offset.y=-travel*.26;this.roadBump.offset.y=this.roadTex.offset.y;
+ const offset=travel*32;for(const p of this.props){const span=p.span,min=-280;p.mesh.position.z=min+(((p.startZ-min+offset)%span)+span)%span}
+ for(const c of this.lunarCraters){c.mesh.position.z=-280+(((c.z+280+offset)%340)+340)%340}
+ this.scrollUniform.value=travel*32;
+ this.skyMesh.position.set(0,0,-80);
+ this.skyMat.uniforms.top.value.set(0x030615);
+ this.skyMat.uniforms.horizon.value.set(0x0d152b);
+ this.skyMat.uniforms.low.value.set(0x0b1021);
+ this.dayStrength=.35;this.starField.material.opacity=1;
+ this.earthDisc.rotation.y+=dt*.04;this.moonCraterGroup.visible=true;
+ this.sunDisc.visible=false;this.moonDisc.visible=false;this.dustCloud.visible=false;this.particleSystem.visible=false;this.clouds.visible=false;
+}
 createSky(){const mat=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,uniforms:{top:{value:new T.Color('#326aaa')},horizon:{value:new T.Color('#efba80')},low:{value:new T.Color('#d7b48b')}},vertexShader:'varying vec3 vPoint;void main(){vPoint=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',fragmentShader:'varying vec3 vPoint;uniform vec3 top;uniform vec3 horizon;uniform vec3 low;void main(){float h=normalize(vPoint).y;vec3 c=mix(horizon,top,smoothstep(.03,.78,h));c=mix(low,c,smoothstep(-.28,.02,h));gl_FragColor=vec4(c,1.);}'});this.skyMat=mat;return new T.Mesh(new T.SphereGeometry(440,30,18),mat)}
 makeStars(){const count=200,pos=new Float32Array(count*3),cols=new Float32Array(count*3);for(let i=0;i<count;i++){const ang=rand(i*7)*Math.PI*2,elev=.18+rand(i*11)*.7,r=300+rand(i*13)*80;pos[i*3]=Math.cos(ang)*Math.cos(elev)*r;pos[i*3+1]=Math.sin(elev)*r+60;pos[i*3+2]=Math.sin(ang)*Math.cos(elev)*r-180;const c=new T.Color(rand(i*17)>.7?'#b7d0ff':rand(i*17)>.35?'#fff7d7':'#ffffff');cols[i*3]=c.r;cols[i*3+1]=c.g;cols[i*3+2]=c.b}const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('color',new T.BufferAttribute(cols,3));const m=new T.PointsMaterial({size:1.9,transparent:true,opacity:0,vertexColors:true,depthWrite:false,fog:false,blending:T.AdditiveBlending});this.starField=new T.Points(g,m);this.scene.add(this.starField)}
 makeTerrain(){const nx=105,nz=115,minX=-165,maxX=165,minZ=-290,maxZ=70;const positions=[],cols=[],inds=[],snow=[],uvs=[];for(let i=0;i<=nz;i++)for(let j=0;j<=nx;j++){const x=minX+(maxX-minX)*j/nx,z=minZ+(maxZ-minZ)*i/nz,y=heightAt(x,z);positions.push(x,y,z);uvs.push((x-minX)/(maxX-minX),(z-minZ)/(maxZ-minZ));let v=rand(i*97+j*11),isSnow=y>24&&Math.abs(x)>39&&rand(i*5+j*9)>.28;snow.push(isSnow);const c=new T.Color(isSnow?'#e7e4dc':y>18?'#8f7466':y>7?'#b99972':'#d3a773');c.multiplyScalar(.83+.34*v);cols.push(c.r,c.g,c.b)}for(let i=0;i<nz;i++)for(let j=0;j<nx;j++){const a=i*(nx+1)+j,b=a+nx+1;inds.push(a,b,a+1,b,b+1,a+1)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(positions,3));g.setAttribute('color',new T.Float32BufferAttribute(cols,3));g.setAttribute('uv',new T.Float32BufferAttribute(uvs,2));g.setIndex(inds);g.computeVertexNormals();this.terrainSnow=snow;const m=new T.MeshStandardMaterial({vertexColors:true,roughness:.98,side:T.DoubleSide});const mesh=new T.Mesh(g,m);mesh.receiveShadow=true;this.terrainGeometry=g;return mesh}
@@ -72,7 +128,7 @@ setQuality(q){if(this._qualityApplied&&this.quality===q)return;this._qualityAppl
 setStyle(style){if(this._styleApplied&&this.style===style)return;this._styleApplied=true;this.style=style;const comic=style==='comic';this.roadMaterial.map=comic?null:this.roadTex;this.roadMaterial.bumpMap=comic?null:this.roadBump;this.terrain.material.map=comic?null:this.sandTex;this.terrain.material.needsUpdate=true;this.roadMaterial.color.set(comic?'#8194b6':'#ffffff');this.roadMaterial.needsUpdate=true;this.rockMaterial.color.set(comic?'#d3978f':'#f1dfd0');this.rockMaterial.map=comic?null:this.mineralTex;this.rockMaterial.needsUpdate=true;this.cactusMaterial.color.set(comic?'#37b896':'#4e7965');this.leafMaterial.color.set(comic?'#9be06e':'#91a36a');this.sun.color.set(comic?'#fff5cf':'#ffdfb5');this.terrain.material.roughness=comic?1:.98;this.dustMats.forEach(m=>m.color.set(comic?'#f0c59a':'#e1ba86'));
 const cols=this.terrainGeometry.getAttribute('color');const pos=this.terrainGeometry.getAttribute('position');for(let i=0;i<cols.count;i++){const y=pos.getY(i),snow=this.terrainSnow[i],v=rand(i*11);const c=new T.Color(snow?(comic?'#fff5ff':'#e7e4dc'):comic?(y>18?'#ba9dc4':y>7?'#eab276':'#f1cb85'):(y>18?'#8f7466':y>7?'#b99972':'#d3a773'));c.multiplyScalar(.91+.15*v);cols.setXYZ(i,c.r,c.g,c.b)}cols.needsUpdate=true}
 applySky(dayStrength,dustStrength){const comic=this.style==='comic';const nightTop=comic?'#1e2b67':'#07122d',nightHorizon=comic?'#5a578a':'#1f2847',nightLow=comic?'#403a6e':'#1d2138';const dayTop=comic?'#6acbfc':'#326aaa',dayHorizon=comic?'#ffd3ac':'#efba80',dayLow=comic?'#ffbe8e':'#d7b48b';const dustTint=comic?'#f1c28d':'#c99b69';const top=lerpColor(nightTop,dayTop,dayStrength).lerp(new T.Color(dustTint),dustStrength*.35);const hor=lerpColor(nightHorizon,dayHorizon,dayStrength).lerp(new T.Color(dustTint),dustStrength*.65);const low=lerpColor(nightLow,dayLow,dayStrength).lerp(new T.Color(dustTint),dustStrength*.4);this.skyMat.uniforms.top.value.copy(top);this.skyMat.uniforms.horizon.value.copy(hor);this.skyMat.uniforms.low.value.copy(low)}
-update(dt,travel,weatherName='SUN'){this.time+=dt;this.roadTex.offset.y=-travel*.26;this.roadBump.offset.y=this.roadTex.offset.y;const offset=travel*32;
+update(dt,travel,weatherName='SUN'){if(this.worldMode==='moon'){this.updateMoon(dt,travel);return}this.time+=dt;this.roadTex.offset.y=-travel*.26;this.roadBump.offset.y=this.roadTex.offset.y;const offset=travel*32;
  for(const p of this.props){const span=p.span;const min=-280; p.mesh.position.z=min+(((p.startZ-min+offset)%span)+span)%span;}
  // All instanced terrain decorations scroll in the vertex shader: no CPU matrix uploads.\n updateRoadsideDetail(this,travel);\n this.skyMesh.position.set(0,0,-80);
 // Start at midday. A full cycle is readable within roughly 110 seconds of driving.
