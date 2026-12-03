@@ -7,9 +7,9 @@ const SHIPS={
 };
 const SHIP_KEYS=Object.keys(SHIPS);
 const $=id=>document.getElementById(id),panel=$('menu'),canvas=$('overlay'),ctx=canvas.getContext('2d');
-function readPreview(){const v=readPreviewOnly();if(v)return v;const legacy=readLegacy();return legacy&&legacy.lv<10?{...legacy,quality:'balanced',ship:'viper'}:null}
+function readPreview(){const v=readPreviewOnly();if(v)return v;const legacy=readLegacy();return legacy&&legacy.lv<10?{...legacy,quality:'ultra',ship:'viper'}:null}
 let engine;try{engine=new SceneEngine($('viewport'));$('status').textContent='Grafik bereit · REAL MODUS';}catch(err){console.error(err);$('status').textContent='3D-Grafik konnte nicht geladen werden: '+err.message;$('start').disabled=true;throw err}
-let mode='menu',quality='balanced',difficulty=1,steer=0,tiltEnabled=false,tiltBase=null,fire=false,boost=false,notice='',noticeUntil=0;
+let mode='menu',quality='ultra',difficulty=1,steer=0,tiltEnabled=false,tiltBase=null,fire=false,boost=false,notice='',noticeUntil=0;
 let level=0,coins=0,gun=1,motor=1,hp=5,travel=0,x=0,boss=null,bossTimer=0,spawnTimer=0,shotTimer=0,invuln=0,objects=[],shots=[],bullets=[],attackCount=0,weather='SUN',lastWeather='SUN',last=performance.now(),uid=1;
 let ship='viper',specialCharge=0;
 const weatherNames=['SUN','SUN','RAIN','FOG','SUN','DUST','SUN','HAIL','SUN','SNOW'];
@@ -19,13 +19,13 @@ function maxHp(){return LEVELS[difficulty].hp}
 function showMessage(s,time=2){notice=s;noticeUntil=performance.now()+time*1000;$('banner').textContent=s;$('banner').style.opacity=1}
 function specialVisible(){return gun>=3}
 function specialReady(){return specialVisible()&&specialCharge>=1}
-function syncUi(){document.querySelectorAll('[data-quality]').forEach(b=>b.classList.toggle('selected',b.dataset.quality===quality));if($('difficulty'))$('difficulty').value=String(difficulty);if($('continue'))$('continue').hidden=!readPreview();$('shipName').textContent=shipCfg().label;$('shipWeapon').textContent=shipCfg().weapon;$('superFire').hidden=!specialVisible();$('superFire').disabled=!specialReady()}
-function setQuality(q){quality=q;engine.setQuality(q);syncUi()}
+function syncUi(){if($('difficulty'))$('difficulty').value=String(difficulty);if($('continue'))$('continue').hidden=!readPreview();$('shipName').textContent=shipCfg().label;$('shipWeapon').textContent=shipCfg().weapon;$('superFire').hidden=!specialVisible();$('superFire').disabled=!specialReady()}
+function setQuality(){quality='ultra';engine.setQuality('ultra');syncUi()}
 function selectShip(key){if(!SHIPS[key]||ship===key)return;ship=key;engine.setPlayerVariant(ship);if(mode!=='menu')save();syncUi()}
-document.querySelectorAll('[data-quality]').forEach(b=>b.onclick=()=>setQuality(b.dataset.quality));$('difficulty').onchange=e=>difficulty=Number(e.target.value);
+$('difficulty').onchange=e=>difficulty=Number(e.target.value);
 function buttonHold(id,setter){const b=$(id);b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);if(mode==='play')setter(true)};for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>setter(false));b.oncontextmenu=e=>e.preventDefault();b.ondragstart=e=>e.preventDefault()}
 buttonHold('fire',v=>fire=v);buttonHold('boost',v=>boost=v);
-$('superFire').onclick=e=>{e.preventDefault();triggerSpecial()};$('superFire').oncontextmenu=e=>e.preventDefault();$('superFire').ondragstart=e=>e.preventDefault();
+$('superFire').addEventListener('pointerdown',e=>{if(mode!=='play'||!specialReady())return;e.preventDefault();triggerSpecial()});$('superFire').oncontextmenu=e=>e.preventDefault();$('superFire').ondragstart=e=>e.preventDefault();
 let touchActive=false;const view=$('viewport');view.addEventListener('pointerdown',e=>{if(mode!=='play')return;touchActive=true;view.setPointerCapture(e.pointerId);control(e)});view.addEventListener('pointermove',e=>{if(touchActive&&mode==='play')control(e)});const stopTouch=()=>touchActive=false;view.addEventListener('pointerup',stopTouch);view.addEventListener('pointercancel',stopTouch);
 function control(e){if(tiltEnabled)return;steer=clamp((e.clientX/innerWidth-.5)*2,-1,1)}
 let tiltRequested=false;
@@ -79,11 +79,11 @@ function bindCarousel(root=document){
 const originalHTML=panel.innerHTML;
 function makeCheckpoint(){return {lv:level,coins,gun,motor,difficulty,quality,ship}}
 function save(){savePreview(makeCheckpoint())}
-function resetRun(prev){level=prev?.lv??0;coins=prev?.coins??0;gun=prev?.gun??1;motor=prev?.motor??1;difficulty=prev?.difficulty??difficulty;quality=prev?.quality??quality;ship=prev?.ship??ship;hp=maxHp();travel=0;x=steer=0;boss=null;attackCount=0;bossTimer=0;objects=[];shots=[];bullets=[];spawnTimer=.36;shotTimer=0;invuln=0;fire=boost=false;weather='SUN';lastWeather='SUN';specialCharge=specialVisible()?1:0;engine.loadBoss(-1);engine.setPlayerVariant(ship);setQuality(quality);syncUi()}
+function resetRun(prev){level=prev?.lv??0;coins=prev?.coins??0;gun=prev?.gun??1;motor=prev?.motor??1;difficulty=prev?.difficulty??difficulty;quality='ultra';ship=prev?.ship??ship;hp=maxHp();travel=0;x=steer=0;boss=null;attackCount=0;bossTimer=0;objects=[];shots=[];bullets=[];spawnTimer=.36;shotTimer=0;invuln=0;fire=boost=false;weather='SUN';lastWeather='SUN';specialCharge=specialVisible()?1:0;engine.loadBoss(-1);engine.setPlayerVariant(ship);setQuality(quality);syncUi()}
 function start(resume=false){enableTilt();const prev=resume?readPreview():null;resetRun(prev);mode='play';panel.hidden=true;$('bossHud').hidden=true;save();showMessage('WÜSTENAUTOBAHN',1.8)}
 $('start').onclick=()=>{if(readPreview()&&!confirm('Neues Spiel starten? Der Vorschauspielstand wird überschrieben.'))return;start(false)};$('continue').onclick=()=>start(true);
 function menuButtons(content){panel.hidden=false;panel.innerHTML=`<div class="menu-content"><div class="eyebrow">STAR RUSH · NEXT-GEN PREVIEW</div>${content}<div class="version">VERSION ${VERSION} · WORLD 1 PREVIEW</div></div>`}
-function rebindMenu(){bindCarousel(panel);document.querySelectorAll('[data-quality]').forEach(b=>b.onclick=()=>setQuality(b.dataset.quality));$('difficulty').onchange=e=>difficulty=Number(e.target.value);$('start').onclick=()=>{if(readPreview()&&!confirm('Neues Spiel starten?'))return;start(false)};$('continue').onclick=()=>start(true);$('tilt').onclick=enableTilt;syncUi()}
+function rebindMenu(){bindCarousel(panel);$('difficulty').onchange=e=>difficulty=Number(e.target.value);$('start').onclick=()=>{if(readPreview()&&!confirm('Neues Spiel starten?'))return;start(false)};$('continue').onclick=()=>start(true);$('tilt').onclick=enableTilt;syncUi()}
 function home(){mode='menu';fire=boost=false;boss=null;engine.loadBoss(-1);panel.hidden=false;panel.innerHTML=originalHTML;rebindMenu()}
 function pause(){if(mode!=='play')return;mode='pause';fire=boost=false;menuButtons(`<h1>PAUSE</h1><p class="desc">Deine Mission ist angehalten.</p><button id="resume" class="primary">WEITERFAHREN</button><button id="retry" class="secondary">RETRY · CHECKPOINT</button><button id="hangar" class="secondary">HANGAR</button><button id="mainmenu" class="secondary">HAUPTMENÜ</button>`);$('resume').onclick=()=>{panel.hidden=true;mode='play'};$('retry').onclick=()=>start(true);$('hangar').onclick=shop;$('mainmenu').onclick=home}
 $('pause').onclick=pause;
