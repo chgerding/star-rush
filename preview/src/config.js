@@ -1,4 +1,4 @@
-export const VERSION='7.0.0.1.3';
+export const VERSION='7.0.0.1.4';
 export const OLD_SAVE='starRushCheckpoint5';
 export const PREVIEW_SAVE='starRushNextWorld1Preview';
 export const LEVELS=[
@@ -12,4 +12,4 @@ export const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 export const rand=(n)=>{const a=Math.sin(n*127.1+78.233)*43758.5453;return a-Math.floor(a)};
 export function readLegacy(){try{const d=JSON.parse(localStorage.getItem(OLD_SAVE));return d&&Number.isFinite(d.lv)&&d.lv>=0?d:null}catch{return null}}
 export function readPreview(){try{const d=JSON.parse(localStorage.getItem(PREVIEW_SAVE));return d&&Number.isFinite(d.lv)&&d.lv>=0&&d.lv<10?d:null}catch{return null}}
-export function savePreview(state){try{localStorage.setItem(PREVIEW_SAVE,JSON.stringify({lv:state.lv,coins:state.coins,gun:state.gun,motor:state.motor,difficulty:state.difficulty,style:state.style,quality:state.quality,version:VERSION}))}catch(e){console.warn('Checkpoint speichern nicht möglich',e)}}
+export function savePreview(state){try{localStorage.setItem(PREVIEW_SAVE,JSON.stringify({lv:state.lv,coins:state.coins,gun:state.gun,motor:state.motor,difficulty:state.difficulty,quality:state.quality,ship:state.ship,version:VERSION}))}catch(e){console.warn('Checkpoint speichern nicht möglich',e)}}
