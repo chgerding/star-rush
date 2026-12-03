@@ -47,13 +47,19 @@ function spawnObject(){const r=Math.random(); let types=[]; if(r<LEVELS[difficul
 function bossStart(){objects=[];bullets=[];shots=[];const bossHp=Math.round((82+level*19)*LEVELS[difficulty].attack*(1+Math.max(0,gun-1)*.14));boss={kind:level,x:0,z:-48,hp:bossHp,max:bossHp,clock:0,attack:1.15,telegraph:0,pattern:null};engine.loadBoss(level);$('bossHud').hidden=false;showMessage(BOSS_NAMES[level],1.7)}
 function shootBoss(b){const next=attackCount++%3;if(next===0){b.pattern={type:'target',time:.74};$('telegraph').textContent='ZIELSCHUSS · AUSWEICHEN!'} else if(next===1){const side=(attackCount%2?1:-1),gap=clamp(x+side*2.8,-3.8,3.8);b.pattern={type:'fan',gap,time:.92};$('telegraph').textContent='FÄCHERANGRIFF · LÜCKE SUCHEN!'} else {const gap=clamp(x+(attackCount%2?2.7:-2.7),-3.8,3.8);b.pattern={type:'special',gap,time:1.22};$('telegraph').textContent='SPEZIALANGRIFF · AUSWEICHEN!'} $('telegraph').style.color='#ffe68b'}
 function bossFire(b){const p=b.pattern;if(!p)return;
- const dist=55,v=30*LEVELS[difficulty].attack;
+ const dist=55,v=35*LEVELS[difficulty].attack;
  if(p.type==='target'){
-   const tx=clamp(x,-5.2,5.2);bullets.push({id:nextId(),x:b.x,z:-48,vx:(tx-b.x)/dist*v,vz:v,r:.3});
+  const aimX=x;
+  for(const dx of [-1.2,0,1.2]){
+   const startX=b.x+dx*.15,tx=clamp(aimX+dx,-5.3,5.3);
+   bullets.push({id:nextId(),x:startX,z:-48,vx:(tx-startX)/dist*v,vz:v,r:.39});
+  }
  }else{
-   // Only three or four well-spaced projectiles. Do not seal all lanes.
-   const spread=p.type==='special'?[-4.8,0,4.8]:[-5.0,-1.7,1.7,5.0];
-   for(const tx of spread){if(Math.abs(tx-p.gap)<2.7)continue;bullets.push({id:nextId(),x:b.x,z:-48,vx:(tx-b.x)/dist*v,vz:v,r:p.type==='special'?.40:.29,special:p.type==='special'})}
+  const spread=[-5.9,-4.45,-3.0,-1.55,-.1,1.35,2.8,4.25,5.7];
+  for(const tx of spread){
+   if(Math.abs(tx-p.gap)<2.15)continue;
+   bullets.push({id:nextId(),x:b.x,z:-48,vx:(tx-b.x)/dist*v,vz:v,r:p.type==='special'?.62:.35,special:p.type==='special'});
+  }
  }
  b.pattern=null;$('telegraph').textContent='';}
 function enemyFire(o){const tx=clamp(x+(Math.random()-.5)*2.1,-5.6,5.6),dist=Math.max(10,Math.abs(8-o.z)),speed=o.type==='enemyDrone'?23:21; bullets.push({id:nextId(),x:o.x,z:o.z+.4,vx:(tx-o.x)/dist*speed,vz:speed,r:o.type==='enemyDrone'?.27:.24,enemy:true}); o.shootCd=(o.type==='enemyDrone'?3.4:4.2)+Math.random()*2.2}
@@ -62,7 +68,7 @@ function hitObject(o,s){o.dead=true;s.dead=true;const reward=o.type.startsWith('
 function update(dt){if(mode!=='play')return;const speed=(boost?1.75:1)*(1+motor*.045),run=dt*speed;travel+=run;weather=weatherNames[Math.floor(travel/19+level*.45)%weatherNames.length];if(weather!==lastWeather){if(weather==='DUST')showMessage('SANDSTURM – SICHT EINGESCHRÄNKT!',1.4);lastWeather=weather}x+=(steer*4.5-x)*Math.min(1,dt*9);invuln=Math.max(0,invuln-dt);spawnTimer-=run;shotTimer-=dt;if(!boss){bossTimer+=run;if(spawnTimer<=0){spawnObject();spawnTimer=.82}if(bossTimer>=18){bossTimer=0;bossStart()}} if(fire&&shotTimer<=0){shots.push({id:nextId(),x,z:5,v:74,big:gun>=4});shotTimer=.31/Math.sqrt(gun)}
 for(const o of objects){if(o.enemy){o.z+=dt*(o.speed||32)+(boost?dt*3:0); o.aim=Math.atan2((x-o.x),Math.max(.01,9-o.z)); if(o.type==='enemyBike'||o.type==='enemyBuggy'){o.x=clamp(o.x+Math.sin(travel*8+o.phase)*o.weave*dt,-5.5,5.5)} if(o.type==='enemyDrone'){o.x=clamp(o.x+Math.sin(travel*5+o.phase)*.9*dt,-5.7,5.7)} o.shootCd-=dt; if(o.shoot&&o.z>-58&&o.z<-20&&o.shootCd<=0&&bullets.filter(b=>b.enemy).length<2) enemyFire(o);} else o.z+=dt*31*speed; if(o.z>5.0&&o.z<9.0&&Math.abs(o.x-x)<(o.type.startsWith?.('enemy')?1.18:1.08)){o.dead=true; if(o.type==='heart')hp=Math.min(maxHp(),hp+1); else if(o.type==='gem')coins+=5; else if(o.type.startsWith?.('enemy')){engine.explodeAt({x:o.x,y:o.type==='enemyDrone'?1.2:.8,z:o.z},false,o.type==='enemyDrone'?0x7be8ff:0xff6f2b);damage()} else damage()}}
 for(const s of shots){s.z-=dt*s.v; for(const o of objects){if(!o.dead&&o.type!=='gem'&&o.type!=='heart'&&Math.abs(s.z-o.z)<1.2&&Math.abs(s.x-o.x)<1.25) hitObject(o,s)} if(boss&&s.z<=-46&&!s.dead&&Math.abs(s.x-boss.x)<2.2+level*.018){boss.hp-=gun;s.dead=true;engine.flash(new engine.player.group.position.constructor(s.x,1.5,-47),0xff9f4c); if(boss.hp<=0){mode='explosion';fire=boost=false;bullets=[];shots=[];$('bossHud').hidden=true;engine.explodeBoss(boss.kind,boss.x,-48);showMessage('BOSS ZERSTÖRT!',1.35);window.setTimeout(()=>{if(mode==='explosion')completeBoss()},1800);break}} if(s.z<-132)s.dead=true}
-if(boss){boss.clock+=dt; boss.x=Math.sin(boss.clock*(.75+level*.055))*3.3; boss.attack-=dt; if(boss.pattern){boss.pattern.time-=dt; if(boss.pattern.time<=0)bossFire(boss)} else if(boss.attack<=0){shootBoss(boss); boss.attack=(boss.hp<boss.max*.5?2.45:3.1)/LEVELS[difficulty].attack}}
+if(boss){boss.clock+=dt; boss.x=Math.sin(boss.clock*(.75+level*.055))*3.3; boss.attack-=dt; if(boss.pattern){boss.pattern.time-=dt; if(boss.pattern.time<=0)bossFire(boss)} else if(boss.attack<=0){shootBoss(boss); boss.attack=(boss.hp<boss.max*.5?1.35:1.75)/LEVELS[difficulty].attack}}
 for(const b of bullets){b.x+=b.vx*dt; b.z+=b.vz*dt; if(b.z>5.0&&b.z<9.0&&Math.abs(b.x-x)<(1.0+b.r)){b.dead=true;engine.explodeAt({x:b.x,y:.95,z:b.z},false,b.special?0xc571ff:b.enemy?0x76d8ff:0xff9150);damage()} if(b.z>17)b.dead=true}
 objects=objects.filter(o=>!o.dead&&o.z<18); shots=shots.filter(s=>!s.dead); bullets=bullets.filter(b=>!b.dead); if(boss){$('bossBar').style.width=100*clamp(boss.hp/boss.max,0,1)+'%';$('bossPercent').textContent=Math.round(100*clamp(boss.hp/boss.max,0,1))+'%';$('bossName').textContent=BOSS_NAMES[level]+' · '+(level+1)+'/10'}}
 function drawOverlay(){ctx.clearRect(0,0,390,844); if(notice&&performance.now()>noticeUntil){$('banner').style.opacity=0;notice=''} $('healthNum').textContent=hp+'/'+maxHp(); $('healthBar').style.width=100*clamp(hp/maxHp(),0,1)+'%'; $('healthBar').style.background=hp/maxHp()<.34?'#ff536e':'linear-gradient(90deg,#23bd91,#86ffd1)'; $('money').textContent='◆ '+coins; $('level').textContent='WELT 1 · LEVEL '+Math.min(10,level+1)+' · '+(style==='comic'?'COMIC':'REAL'); const weatherTag=$('weatherTag'); if(mode==='play'&&weather!=='SUN'){weatherTag.hidden=false;weatherTag.textContent=weather==='DUST'?'SANDSTURM · SICHT SCHLECHT':weather==='RAIN'?'REGEN':weather==='FOG'?'NEBEL':weather==='HAIL'?'HAGEL':'SCHNEE';} else weatherTag.hidden=true}
