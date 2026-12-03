@@ -95,3 +95,24 @@ body.boss-fight #hud .health{border-color:#8cffe5;box-shadow:0 0 13px #40ffbc48}
 @keyframes illustratedHeart{0%,100%{opacity:.94;transform:translateY(0) scale(.92)}50%{opacity:1;transform:translateY(-14px) scale(1.14)}}
 @media(max-width:370px){.funny-ending .rescue-princess-svg{left:66%;width:84px}.funny-ending .service-robot{left:42%}.funny-ending .rescue-heart-graphic{left:54%;width:46px}.funny-ending .robot-sign{width:89px;left:-33px;font-size:10px}}
 @media(prefers-reduced-motion:reduce){.hero-ship-landing,.funny-ending .rescue-princess-svg,.funny-ending .rescue-heart-graphic,.funny-ending .service-robot,.robot-sign{animation:none!important}.funny-ending .service-robot{opacity:1}.robot-sign{transform:rotate(-8deg) scale(1)}}
+
+
+/* World 2 moon + developer skip control */
+#devSkip{position:absolute;z-index:11;right:13px;top:calc(env(safe-area-inset-top) + 77px);border:1px solid #afffca88;background:linear-gradient(130deg,#13324ac9,#1c3e379c);color:#afffd9;font-size:10px;font-weight:900;letter-spacing:1px;padding:8px 10px;border-radius:10px;box-shadow:0 2px 8px #0007;touch-action:manipulation}
+#devSkip:active{transform:scale(.97);background:#27676c}
+body.boss-fight #devSkip{top:calc(env(safe-area-inset-top) + 79px)}
+.world-question{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:16px;overflow:hidden;padding:calc(env(safe-area-inset-top) + 25px) 24px calc(env(safe-area-inset-bottom) + 24px);text-align:center;background:radial-gradient(ellipse at 68% 28%,#4a397e70,transparent 58%),linear-gradient(180deg,#07112e,#1e315b 55%,#111b36)}
+.question-stars{position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(#bcefff 1px,transparent 1.5px),radial-gradient(#fff4d0 1px,transparent 1.5px);background-size:35px 42px,73px 87px;background-position:5px 12px,27px 43px;opacity:.5}
+.question-princess{position:relative;z-index:1;width:min(158px,32vw);height:188px;filter:drop-shadow(0 10px 24px #8b5fc044)}
+.question-princess .rescue-princess-svg{height:100%;width:100%}
+.question-bubble{position:relative;z-index:2;max-width:520px;width:100%;border:2px solid #b5dfff99;border-radius:22px;background:linear-gradient(180deg,#2c426edb,#111f3eee);box-shadow:0 16px 38px #0008,inset 0 1px #ffffff38;padding:19px 17px}
+.question-label{display:block;color:#a6eaff;font-size:10px;font-weight:900;letter-spacing:2px;margin-bottom:12px}
+.question-bubble h2{color:#fff3d4;font-size:clamp(23px,6vw,36px);line-height:1.18;margin:5px 0 13px}
+.question-bubble h1{font-size:clamp(36px,8vw,60px);color:#fff3d4}
+.question-bubble p{line-height:1.5;font-size:14px;color:#d4eaff;margin:6px 0}
+.question-buttons{position:relative;z-index:3;display:flex;gap:12px;width:min(520px,100%);justify-content:center}
+.question-buttons button{flex:1;min-height:62px;padding:14px 9px;border-radius:13px;border:1px solid #a1e5ff55;font-size:13px;font-weight:900;letter-spacing:.3px}
+@media(max-height:700px){.question-princess{height:105px}.world-question{gap:9px}.question-bubble{padding:10px 12px}.question-bubble h2{font-size:21px}}
+/* Keep controls consistent over lunar backdrop. */
+body.moon-world #hud .nameplate{background:#0b1330e0;border-color:#94baff77}
+body.moon-world #hud .health{border-color:#9df2ff70}
