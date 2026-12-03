@@ -127,7 +127,7 @@ updateMoon(dt,travel,weatherName='VACUUM'){
  this.sun.intensity=storm?.92:meteors?1.65:2.15;
  this.ambient.intensity=storm?.8:meteors?1.2:1.45;
  this.earthDisc.rotation.y+=dt*.04;this.moonCraterGroup.visible=true;this.moonEffects.visible=true;
- const meteorCount=meteors?this.moonMeteors.length:2;
+ const meteorCount=meteors?this.moonMeteors.length:0;
  for(let i=0;i<this.moonMeteors.length;i++){
   const m=this.moonMeteors[i];
   const cycle=meteors?1.05:6.5;
