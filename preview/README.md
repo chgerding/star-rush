@@ -1,12 +1,17 @@
-# STAR RUSH NEXT 7.0.0.0.8 – DESERT REBORN
+# STAR RUSH NEXT – Version 7.0.0.0.9
 
-- Kein Easter Egg mehr; Rettungsszene und Abspann neu gestaltet.
-- Producer: Christoph Gerding; ursprüngliche Spielidee: Markus Verloh; Spieletester: Matthias Micheel.
-- Kleine Gegner fahren und fliegen sichtbar zum Spieler; 3D-Richtung korrigiert, Geschoss-Kollision verbessert, kurze Explosion beim Abschuss.
-- Wüstenkulisse mit zyklisch vorbeiziehenden Markierungen, Leitplanken, Wracks, Schildern, Felsen, Büschen und Kakteen.
-- Himmel mit sichtbarer wandernder Sonne, Mond, Sternen und Wolken; Tages- und Nachtzyklus während der Fahrt.
-- Sandsturm als ankommende, verweilende und abziehende Wolkenfront; Warnung vor Eintritt.
-- Boss-Schussfrequenz und Balancing der Kleingegner beibehalten.
-- Bestehender Hauptspielstand bleibt unberührt (separater Preview-Speicher).
+## SandStreak-Referenz und Grafikoptimierung
 
-Hinweis: Browser-/iPhone-Rendering ist noch praktisch zu testen.
+Die technische Untersuchung des öffentlichen SandStreak-Quellcodes zeigt mehrere bewährte Darstellungsverfahren: mehrstufige prozedurale Texturen, Materialvarianten, instanzierte Dekorationen und objektbasiertes Recycling. In STAR RUSH sind die hier hinzugefügten Texturen, Dekorationen und Implementierungen eigenständig erstellt.
+
+### Grafische Änderungen
+- Prozedurale, in mehreren Oktaven generierte Asphalttextur mit feinen Rissen, Reparaturflecken und Fahrspuren
+- Zugehörige Relief-/Bump-Textur für die Straße
+- Feinstruktur für den Wüstensand auf dem echten 3D-Terrain mit UV-Koordinaten
+- Mineralische Oberflächenstruktur für Felsen
+- Neue instanzierte und vorbeiziehende Details: Geröll, abgestorbene Grasbüschel, Straßensplitter, Reflektoren und große verwitterte Sandsteinbrocken
+- Unterschiedliche Materialfarben je Instanz, damit Objekte sich nicht zu stark wiederholen
+- Reduzierte Darstellungsmenge auf der Performance-Qualitätsstufe
+- Visuelle REAL/COMIC-Umschaltung bleibt erhalten
+
+Die frühere Hauptversion bleibt unverändert. Bestehende Spielstände und Gameplay-Logik werden weiter genutzt.
