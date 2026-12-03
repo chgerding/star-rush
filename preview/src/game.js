@@ -134,11 +134,15 @@ function skipNineLevels(){
  if(mode==='menu')start(false);
  const end=level>=10?19:9;
  level=Math.min(end,level+9);
+ // Developer progression: grant power appropriate to the target level, never downgrade earned upgrades.
+ gun=Math.max(gun,Math.min(11,1+Math.floor(level/2)));
+ motor=Math.max(motor,Math.min(8,1+Math.floor(level/3)));
+ hp=maxHp();invuln=2;specialCharge=1;shotTimer=0;attackCount=0;
  engine.loadBoss(-1);boss=null;objects=[];shots=[];bullets=[];
  document.body.classList.remove('boss-fight');
  mode='play';panel.hidden=true;travel=0;bossTimer=0;spawnTimer=.36;
  engine.world.setWorldMode(level>=10?'moon':'desert');document.body.classList.toggle('moon-world',level>=10);
- save();bossStart();showMessage('DEV · LEVEL '+(level+1)+' / 20',1.8);
+ save();bossStart();syncUi();showMessage('DEV · LEVEL '+(level+1)+' / 20 · WAFFE MK '+gun+' · ANTRIEB MK '+motor,2.4);
 }
 $('devSkip').onclick=skipNineLevels;
 syncUi();bindCarousel(panel);requestAnimationFrame(loop);window.addEventListener('keydown',e=>{if(e.key==='Escape'){if(mode==='play')pause();return}if(e.key==='ArrowLeft'||e.key==='a')steer=-1;else if(e.key==='ArrowRight'||e.key==='d')steer=1;else if(e.key===' ')fire=true;else if(e.key==='Shift')boost=true;else if(e.key.toLowerCase()==='e')triggerSpecial()});window.addEventListener('keyup',e=>{if(['ArrowLeft','ArrowRight','a','d'].includes(e.key))steer=0;if(e.key===' ')fire=false;if(e.key==='Shift')boost=false});
