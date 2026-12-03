@@ -121,3 +121,36 @@ body.moon-world #hud .health{border-color:#9df2ff70}
 #devSkip[hidden]{display:none!important}
 .funny-ending .credits-actions button{flex:1;min-width:0;padding:13px 5px;font-size:clamp(9px,2.4vw,12px);white-space:normal;line-height:1.2}
 @media(max-width:390px){#devSkip{right:12px;top:calc(env(safe-area-inset-top) + 71px);font-size:9px;padding:7px 8px}}
+
+/* 7.0.0.2.3 — isolated Moon-world finale; World 1 styling stays unchanged. */
+.alien-finale{background:linear-gradient(180deg,#09132f 0%,#29275b 44%,#0d1533 100%)}
+.alien-finale .alien-sky{position:relative;background:radial-gradient(ellipse at 68% 28%,#4cb1c74a,transparent 48%),linear-gradient(180deg,#06112b 0%,#24275a 61%,#625b90 100%);overflow:hidden}
+.alien-finale .question-stars{position:absolute;inset:0;pointer-events:none;opacity:.67}
+.alien-planet{position:absolute;border-radius:50%;box-shadow:inset -12px -10px 24px #0e123280,0 0 28px #89c9f744}
+.alien-planet-a{right:12%;top:8%;width:79px;height:79px;background:radial-gradient(circle at 30% 30%,#bbfaff,#5786d9 48%,#283e92)}
+.alien-planet-b{left:10%;top:18%;width:32px;height:32px;background:radial-gradient(circle at 30% 30%,#fce5ff,#ac71d4 60%,#624389)}
+.alien-citadel{filter:drop-shadow(0 0 24px #68ffe3a0) hue-rotate(95deg) saturate(1.7);transform:translateX(-50%) scale(.92);bottom:14%}
+.alien-landing{filter:hue-rotate(140deg) saturate(.8)}
+.alien-finale .hero-ship{z-index:5}
+.alien-finale .alien-princess-svg{position:absolute;z-index:7;left:63%;bottom:16px;width:117px;height:185px;max-height:82%;filter:drop-shadow(0 6px 12px #61e6df77);animation:alienPrincessHover 3.8s ease-in-out infinite}
+.alien-finale .alien-rescue-heart{position:absolute;z-index:8;left:49%;bottom:107px;width:56px;height:53px;filter:drop-shadow(0 0 14px #96ffe8);animation:alienHeartFloat 3s ease-in-out 2s infinite}
+.alien-helper{position:absolute;z-index:9;left:43%;bottom:29px;width:55px;height:78px;filter:drop-shadow(0 5px 8px #0009);animation:alienHelperArrival 4.4s ease-out both}
+.alien-helper-antenna{position:absolute;top:0;left:24px;width:6px;height:19px;border-radius:6px;background:#aefafa}
+.alien-helper-antenna:before{content:'';position:absolute;top:-7px;left:-4px;width:14px;height:14px;background:#c7ffff;border-radius:50%;box-shadow:0 0 12px #8affeb}
+.alien-helper-head{position:absolute;top:17px;left:4px;width:47px;height:31px;border:3px solid #d5fff4;border-radius:47% 47% 35% 35%;background:linear-gradient(#8cf0dc,#326a9f)}
+.alien-helper-head i{position:absolute;top:9px;width:7px;height:9px;border-radius:50%;background:#062849;box-shadow:0 0 5px #fff}
+.alien-helper-head i:nth-child(1){left:7px}.alien-helper-head i:nth-child(2){left:18px}.alien-helper-head i:nth-child(3){left:29px}
+.alien-helper-body{position:absolute;top:46px;left:10px;width:35px;height:31px;background:linear-gradient(#b3fff0,#5788bb);border:3px solid #d5fff4;border-radius:9px 9px 15px 15px}
+.alien-helper-sign{position:absolute;bottom:79px;left:-38px;width:113px;min-height:45px;padding:7px 4px 5px;text-align:center;font-size:10px;line-height:1.04;font-weight:1000;letter-spacing:.4px;color:#183d50;background:linear-gradient(165deg,#e1fff6,#8af0dd);border:3px solid #eafffa;border-radius:9px;box-shadow:0 0 19px #82ffdfa0;transform-origin:70% 100%;transform:rotate(-8deg) scale(0);animation:alienRaiseSign .6s ease-out 3.4s forwards}
+.alien-helper-sign span{display:block;color:#a154bc}
+.alien-caption{font-size:clamp(10px,2.4vw,14px);z-index:10;bottom:5px;letter-spacing:.25px}
+.alien-credits{background:linear-gradient(#071a37ce,#07142ded)}
+.alien-credits .credits-content{animation-duration:36s}
+.alien-credits .credits-content h1{font-size:clamp(27px,7vw,50px)}
+.alien-finale .credits-actions button{flex:1;min-width:0}
+@keyframes alienPrincessHover{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes alienHeartFloat{0%,100%{transform:translateY(0) scale(.93)}50%{transform:translateY(-14px) scale(1.15)}}
+@keyframes alienHelperArrival{0%,43%{opacity:0;transform:translateX(-78px) rotate(-13deg)}70%{opacity:1;transform:translateX(7px)}100%{opacity:1;transform:translateX(0)}}
+@keyframes alienRaiseSign{0%{transform:rotate(-25deg) scale(0)}75%{transform:rotate(8deg) scale(1.12)}100%{transform:rotate(-8deg) scale(1)}}
+@media(max-width:370px){.alien-finale .alien-princess-svg{left:66%;width:92px}.alien-helper{left:40%}.alien-helper-sign{width:93px;left:-30px;font-size:9px}.alien-finale .alien-rescue-heart{left:54%;width:44px}}
+@media(prefers-reduced-motion:reduce){.alien-finale .alien-princess-svg,.alien-finale .alien-rescue-heart,.alien-helper,.alien-helper-sign{animation:none!important}.alien-helper{opacity:1}.alien-helper-sign{transform:rotate(-8deg) scale(1)}}
