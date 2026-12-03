@@ -63,11 +63,26 @@ makeMoonCraterSet(){
  this.scene.add(group);this.moonCraterGroup=group;group.visible=false;
  const earth=new T.Mesh(new T.SphereGeometry(1,28,20),new T.MeshStandardMaterial({color:0x457add,emissive:0x1d408e,emissiveIntensity:.75,roughness:1}));
  earth.position.set(79,74,-250);earth.scale.setScalar(28);this.scene.add(earth);earth.visible=false;this.earthDisc=earth;
+ this.moonEffects=new T.Group();this.scene.add(this.moonEffects);this.moonEffects.visible=false;
+ this.moonMeteors=[];this.moonDebris=[];
+ const meteorMat=new T.MeshBasicMaterial({color:0xbceeff,transparent:true,opacity:.8,depthWrite:false,blending:T.AdditiveBlending});
+ const stoneMat=new T.MeshStandardMaterial({color:0x9ca5b5,roughness:.92});
+ const stoneGeo=new T.DodecahedronGeometry(1,1);
+ for(let i=0;i<9;i++){
+  const streak=new T.Mesh(new T.CylinderGeometry(.02,.23,7,6),meteorMat);
+  streak.rotation.z=-.73;streak.position.set(-65+i*16,27+(i%4)*12,-135-i*8);this.moonEffects.add(streak);this.moonMeteors.push(streak);
+ }
+ for(let i=0;i<15;i++){
+  const stone=new T.Mesh(stoneGeo,stoneMat);stone.scale.setScalar(.3+(i%4)*.17);
+  stone.position.set((i%2?1:-1)*(10+(i%5)*2),1+i%3,-20-i*17);
+  this.moonEffects.add(stone);this.moonDebris.push(stone);
+ }
+
 }
 setWorldMode(mode){
  const moon=mode==='moon';if(this.worldMode===(moon?'moon':'desert'))return;
  this.worldMode=moon?'moon':'desert';this._styleApplied=false;this.setStyle('real');
- this.moonCraterGroup.visible=moon;this.earthDisc.visible=moon;if(this.desertSigns)this.desertSigns.visible=!moon;
+ this.moonCraterGroup.visible=moon;this.earthDisc.visible=moon;this.moonEffects.visible=moon;if(this.desertSigns)this.desertSigns.visible=!moon;
  this.instanced[1].visible=!moon;this.instanced[2].visible=!moon;
  this.clouds.visible=!moon;this.dustCloud.visible=false;this.particleSystem.visible=false;
  this.sunDisc.visible=!moon;this.moonDisc.visible=!moon;
@@ -103,7 +118,17 @@ updateMoon(dt,travel){
  this.skyMat.uniforms.horizon.value.set(0x0d152b);
  this.skyMat.uniforms.low.value.set(0x0b1021);
  this.dayStrength=.35;this.starField.material.opacity=1;
- this.earthDisc.rotation.y+=dt*.04;this.moonCraterGroup.visible=true;
+ this.earthDisc.rotation.y+=dt*.04;this.moonCraterGroup.visible=true;this.moonEffects.visible=true;
+ for(let i=0;i<this.moonMeteors.length;i++){
+  const m=this.moonMeteors[i],p=(this.time*.27+i*.19)%2;
+  m.visible=p<.37;m.position.x=-90+p*145+i*3;m.position.y=75-p*88+(i%3)*6;m.position.z=-165-i*4;
+ }
+ for(let i=0;i<this.moonDebris.length;i++){
+  const m=this.moonDebris[i];m.position.z=-270+((i*22+travel*26)%330);
+  m.position.y=1.3+Math.sin(this.time*.8+i*1.6)*.52;
+  m.rotation.y+=dt*.28;m.rotation.x+=dt*.13;
+ }
+
  this.sunDisc.visible=false;this.moonDisc.visible=false;this.dustCloud.visible=false;this.particleSystem.visible=false;this.clouds.visible=false;
 }
 createSky(){const mat=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,uniforms:{top:{value:new T.Color('#326aaa')},horizon:{value:new T.Color('#efba80')},low:{value:new T.Color('#d7b48b')}},vertexShader:'varying vec3 vPoint;void main(){vPoint=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',fragmentShader:'varying vec3 vPoint;uniform vec3 top;uniform vec3 horizon;uniform vec3 low;void main(){float h=normalize(vPoint).y;vec3 c=mix(horizon,top,smoothstep(.03,.78,h));c=mix(low,c,smoothstep(-.28,.02,h));gl_FragColor=vec4(c,1.);}'});this.skyMat=mat;return new T.Mesh(new T.SphereGeometry(440,30,18),mat)}
