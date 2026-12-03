@@ -15,8 +15,21 @@ world.roadMaterial.map=world.roadTex;world.roadMaterial.bumpMap=world.roadBump;w
 world.sandMaterial.map=world.sandTex;world.sandMaterial.bumpMap=world.sandBump;world.sandMaterial.bumpScale=.08;world.sandMaterial.color.set(0xffffff);
 world.rockMaterial.map=world.mineralTex;world.rockMaterial.color.set(0xf1dfd0);world.rockMaterial.roughness=.97;world.rockMaterial.needsUpdate=true;
 }
-function batch(scene,geometry,mat,n,setup){const m=new T.InstancedMesh(geometry,mat,n),dummy=new T.Object3D(),orig=[];m.castShadow=true;m.receiveShadow=true;m.frustumCulled=false;for(let i=0;i<n;i++){const d=setup(i);dummy.position.set(d.x,d.y,d.z);dummy.scale.set(d.sx,d.sy,d.sz);dummy.rotation.set(d.rx||0,d.ry||0,d.rz||0);dummy.updateMatrix();m.setMatrixAt(i,dummy.matrix);orig.push(dummy.matrix.clone());if(d.color)m.setColorAt(i,new T.Color(d.color))}m.instanceMatrix.needsUpdate=true;scene.add(m);return {mesh:m,mats:orig}}
-export function createRoadsideDetail(world){const scene=world.scene;const batches=[];const grey=new T.MeshStandardMaterial({color:0xffffff,roughness:.89,metalness:.04,flatShading:true});const golden=new T.MeshStandardMaterial({color:0xffffff,roughness:.94,side:T.DoubleSide,flatShading:true});const metal=new T.MeshStandardMaterial({color:0xffffff,roughness:.48,metalness:.62});const dark=new T.MeshStandardMaterial({color:0xffffff,roughness:.98});
+// Wrap stationary instance positions directly on the GPU. No per-frame matrix uploads.
+export function enableInstanceScrolling(material,scroll){
+ if(material.userData.scrollEnabled)return;
+ material.userData.scrollEnabled=true;
+ material.onBeforeCompile=shader=>{
+  shader.uniforms.uRoadsideTravel=scroll;
+  shader.vertexShader='uniform float uRoadsideTravel;\n'+shader.vertexShader;
+  shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>',
+    '#include <begin_vertex>\n#ifdef USE_INSTANCING\n transformed.z += -280.0 + mod(mod(instanceMatrix[3].z + 280.0 + uRoadsideTravel,345.0)+345.0,345.0) - instanceMatrix[3].z;\n#endif');
+ };
+ material.customProgramCacheKey=()=> 'star-rush-instancing-scroll-v1';
+ material.needsUpdate=true;
+}
+function batch(scene,geometry,mat,n,setup){const m=new T.InstancedMesh(geometry,mat,n),dummy=new T.Object3D();m.castShadow=false;m.receiveShadow=false;m.frustumCulled=false;for(let i=0;i<n;i++){const d=setup(i);dummy.position.set(d.x,d.y,d.z);dummy.scale.set(d.sx,d.sy,d.sz);dummy.rotation.set(d.rx||0,d.ry||0,d.rz||0);dummy.updateMatrix();m.setMatrixAt(i,dummy.matrix);if(d.color)m.setColorAt(i,new T.Color(d.color))}m.instanceMatrix.needsUpdate=true;scene.add(m);return {mesh:m}}
+export function createRoadsideDetail(world){const scene=world.scene;const batches=[];const grey=new T.MeshStandardMaterial({color:0xffffff,roughness:.89,metalness:.04,flatShading:true});const golden=new T.MeshStandardMaterial({color:0xffffff,roughness:.94,side:T.DoubleSide,flatShading:true});const metal=new T.MeshStandardMaterial({color:0xffffff,roughness:.48,metalness:.62});const dark=new T.MeshStandardMaterial({color:0xffffff,roughness:.98});for(const material of [grey,golden,metal,dark])enableInstanceScrolling(material,world.scrollUniform);
 // Rocky berms, eroded stones and sparse vegetation – world-space repeated with motion.
 batches.push(batch(scene,new T.DodecahedronGeometry(1,1),grey,180,i=>{const side=i%2?1:-1,z=-265+rand(i*19+3)*328,x=side*(8.6+rand(i*27+13)*22),size=.28+rand(i*5+21)*1.6;return{x,y:.12+size*.23,z,sx:size*1.4,sy:size*.58,sz:size*(.8+rand(i)*.6),ry:rand(i+41)*6.28,color:['#e4bc88','#b98d6a','#d7bd9a','#9f8879'][i%4]}}));
 batches.push(batch(scene,new T.ConeGeometry(.5,1.9,5),golden,140,i=>{const side=i%2?1:-1,z=-270+rand(i*23+9)*336,x=side*(9.2+rand(i*11+45)*24),size=.4+rand(i*19)*.9;return{x,y:.4*size,z,sx:size*.48,sy:size*.65,sz:size*.45,ry:rand(i*3)*6.28,color:['#8c9261','#b0a467','#b88e56','#818b63'][i%4]}}));
@@ -27,5 +40,5 @@ batches.push(batch(scene,new T.BoxGeometry(.2,.8,.18),metal,70,i=>{const side=i%
 // Larger roadside wind-eroded sandstone slabs.
 batches.push(batch(scene,new T.IcosahedronGeometry(1,0),grey,72,i=>{const side=i%2?1:-1,z=-278+rand(i*61+32)*337,x=side*(17+rand(i*23+7)*35),size=2+rand(i+73)*4;return{x,y:1.0,z,sx:size,sy:size*.7,sz:size*.73,ry:rand(i*13)*6.28,color:['#bb916c','#e2be94','#917763','#c6a37c'][i%4]}}));
 world.detailBatches=batches;world.detailVisible=true}
-export function updateRoadsideDetail(world,travel){if(!world.detailBatches)return;const distance=travel*32;const wrap=(z,span)=>-280+((((z+280+distance)%span)+span)%span);const matrix=new T.Matrix4();for(const batch of world.detailBatches){for(let i=0;i<batch.mats.length;i++){matrix.copy(batch.mats[i]);matrix.elements[14]=wrap(batch.mats[i].elements[14],345);batch.mesh.setMatrixAt(i,matrix)}batch.mesh.instanceMatrix.needsUpdate=true}}
+export function updateRoadsideDetail(world,travel){world.scrollUniform.value=(travel*32)%345}
 export function setRoadsideQuality(world,quality){if(!world.detailBatches)return;world.detailBatches.forEach((b,i)=>b.mesh.visible=quality!=='performance'||i===0||i===3)}
