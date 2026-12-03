@@ -1,10 +1,13 @@
-# STAR RUSH NEXT – Version 7.0.0.1.1
+# STAR RUSH NEXT – Version 7.0.0.1.2
 
-- Sonne als strukturierte, warme Sonnenscheibe mit Oberflächenzeichnungen und weichem Rand.
-- Mond mit erkennbaren Kratern, dunklen Mondmeeren und aufgehellten Kraterrändern.
-- Kamerawackeln/Bobbing während der Fahrt entfernt.
-- Mobile Grafiklast weiter reduziert: kein MSAA, geringere Gerätepixeldichte bei BALANCED, günstigere Schattenfilter und -auflösung, weniger Wolken, Sterne und Wetterpartikel.
-- Performance-Optimierungen aus 7.0.0.1.0 bleiben erhalten, insbesondere GPU-Bewegung der Landschaft.
-- Bosse, Gegnerbalance, Credits, Neigungssteuerung und Spielstände bleiben unverändert.
+- Gegner bei Dämmerung und Nacht mit sichtbaren, selbstleuchtenden Frontleuchten; Drohnen mit bläulichen Positionslichtern.
+- Bossgegner mit vier Markierungsleuchten und einer eigenen schattenfreien Aufhellung bei Nacht.
+- Die Beleuchtung schaltet sich abhängig von der Helligkeit des Tag-Nacht-Zyklus automatisch zu.
+- Boss-Lebenspunkte steigen pro Level und skalieren zusätzlich mit Waffen- und Motor-Upgrades, damit Kämpfe auch bei stärkerem Spieler anspruchsvoll bleiben. Die vorhandenen Boss-Schussmuster bleiben erhalten.
+- Jeder abgeschossene normale Gegner erzeugt eine kleine, typabhängig gefärbte Explosion.
+- Boss-Explosionen steigern ihre Intensität und Zahl der Explosionen mit der Levelnummer.
+- Boss 10 endet mit einer großen stilisierten Pilzwolke, Druckwelle und Lichtblitz; die Sequenz erhält genügend Zeit bis zum Abspann.
+- Effekte verwenden wenige Objekte und keine zusätzlichen Schattenquellen für bessere Performance auf dem iPhone.
+- Die stabile Hauptversion 6.1.0.0.2 und der bestehende Spielstand bleiben unverändert.
 
-Die JavaScript-Syntax wurde kontrolliert; echte FPS-Werte auf iPhone/iPad sind noch zu testen.
+Prüfung: GitHub-Dateien und JavaScript-Syntax; ein echter iPhone-FPS- und Gameplaytest steht noch aus.
