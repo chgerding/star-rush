@@ -23,7 +23,7 @@ export function enableInstanceScrolling(material,scroll){
   shader.uniforms.uRoadsideTravel=scroll;
   shader.vertexShader='uniform float uRoadsideTravel;\n'+shader.vertexShader;
   shader.vertexShader=shader.vertexShader.replace('#include <project_vertex>',
-    '#include <project_vertex>\\n#ifdef USE_INSTANCING\\n float scrolledZ=-280.0+mod(mod(instanceMatrix[3].z+280.0+uRoadsideTravel,345.0)+345.0,345.0);\\n float shiftZ=scrolledZ-instanceMatrix[3].z;\\n mvPosition.xyz += (modelViewMatrix*vec4(0.0,0.0,shiftZ,0.0)).xyz;\\n gl_Position=projectionMatrix*mvPosition;\\n#endif');
+    '#include <project_vertex>\n#ifdef USE_INSTANCING\n float scrolledZ=-280.0+mod(mod(instanceMatrix[3].z+280.0+uRoadsideTravel,345.0)+345.0,345.0);\n float shiftZ=scrolledZ-instanceMatrix[3].z;\n mvPosition.xyz += (modelViewMatrix*vec4(0.0,0.0,shiftZ,0.0)).xyz;\n gl_Position=projectionMatrix*mvPosition;\n#endif');
  };
  material.customProgramCacheKey=()=> 'star-rush-instancing-scroll-v1';
  material.needsUpdate=true;
