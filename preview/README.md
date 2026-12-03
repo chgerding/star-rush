@@ -1,8 +1,7 @@
-# STAR RUSH NEXT – World 1 Preview 7.0.0.0.4
+# STAR RUSH NEXT 7.0.0.0.6
 
-Änderungen in dieser Version:
-- jeder Boss hat jetzt eine eigene Explosionsequenz
-- Boss-Explosionen unterscheiden sich farblich und strukturell
-- kleine Gegner fahren oder fliegen aktiv entgegen
-- manche kleine Gegner schießen nun auf den Spieler
-- Vorschau-Version auf 7.0.0.0.4 erhöht
+- Neigungssteuerung wird beim Start und Checkpoint-Laden automatisch aktiviert bzw. auf iOS bei Bedarf um Berechtigung gebeten. Touch bleibt Fallback.
+- Bossangriffe: weniger Geschosse, größere Lücken und längere Pausen.
+- Kleine Gegner bewegen sich wesentlich schneller als die Straßenmarkierungen und begegnen dem Spieler von vorn; maximal zwei aktive Kleingegner-Projektile.
+- Abspann: Christoph Gerding als Producer; Markus Verloh als Urheber der ursprünglichen Spielidee; Matthias Micheel weiter als Spieletester.
+- Explosionen deutlich reduziert; unterschiedliche Bossvarianten bleiben erhalten.
