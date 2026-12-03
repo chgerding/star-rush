@@ -1,17 +1,19 @@
-# STAR RUSH NEXT 7.0.0.2.3 — Alienprinzessin und Mond-Abspann
+# STAR RUSH NEXT 7.0.0.2.4 — Mondwetter & Alien-Rettung
 
-## Einzige inhaltliche Erweiterung
-Nach Level 20 startet statt des bisherigen einfachen Siegscreens eine zusätzliche animierte Rettungsszene mit einer eigenen Alienprinzessin und danach einem humorvollen Abspann für Welt 2.
-
-- Alienprinzessin als detaillierte SVG-Figur: große leuchtende Augen, violette Haut, silberblaues Haar, Krone und futuristisches Kleid.
-- Eigene Mondkulisse mit außerirdischer Festung, Sternen und Planeten im Hintergrund.
-- Gleiter-Landung wie in der Rettungsszene nach Level 10.
-- Separat gezeichnetes Energieherz zwischen Gleiter und Alienprinzessin, kein Emoji.
-- Kleiner Alien-Helfer hält das Schild „ERDENHELD DES MONATS!“ hoch.
-- Neuer, humorvoller Welt-2-Abspann mit bisherigen Mitwirkenden, Witzen und den Buttons NOCHMAL SPIELEN und HAUPTMENÜ.
+## Beide Fehler korrigiert
+- **Mondwetter:** Bisher wurden METEOR und LUNAR_DUST nur als Hinweistext angezeigt, aber die Update-Funktion für die Mondwelt ignorierte den Wetterzustand vollständig.
+- **Normales Vakuum:** dunkler ruhiger Sternenhimmel, klare Sicht, kein Meteoritenregen und kein Mondstaub.
+- **Meteoritensturm:** aktive Meteoritenspuren, deutlich stärkere und schnellere Sternschnuppen, abweichende Himmelsfarbe und Beleuchtung.
+- **Mondstaubsturm:** wandernde Staubwolke, Staubpartikel, grauvioletter Himmel, starke Sichttrübung und weniger sichtbare Sterne.
+- **Alienprinzessin:** Falsche CSS-Positionierung der Alien-Rettungsszene korrigiert. Statt position:relative nimmt die Szene jetzt wieder den vorgesehenen Bildschirmbereich ein.
+- **Sequenz nach Level 20:** Die Alienprinzessin samt Herz, Gleiter und Alien-Helfer wird erst als eigenständige, bildschirmfüllende Rettungsszene für 8,5 Sekunden eingeblendet. Erst danach wird die Szene verkleinert und der eigene Abspann gestartet.
+- Die Szene verwendet weiter die bestehende selbst gezeichnete Alienprinzessin und das grafische Hologramm-Herz.
 
 ## Unverändert
-Alle 20 Levels und deren Spielmechanik, Fahrzeugwahl, Schwierigkeit, Boost, Waffen, Spezialattacken, DEV +9, Bosskämpfe und letzte Absturzkorrektur bleiben unverändert. Die Welt-1-Prinzessin, die Ja/Nein-Frage nach Level 10 und der erste Abspann bleiben genau wie vorher. Die stabile Hauptversion im Root-Verzeichnis bleibt unverändert.
+Alle 20 Level, Waffen, Fahrzeugwahl, DEV +9, Bosskämpfe, Alien-Modelle, Explosionen, Checkpoints, Welt 1 und ihr Abspann bleiben wie in Version 7.0.0.2.3. Die stabile Hauptversion im Root-Verzeichnis bleibt unverändert.
 
-## Tests
-JavaScript-Syntax aller Spielmodule geprüft. Boss-20-Übergang und Button-Aktionen durch Simulation überprüft. Kein vollständiger visueller WebGL-/iPhone-Test durchgeführt.
+## Prüfungen
+- Simulierter Boss-10-Abspann → Mondwelt → Level 20 → Alienprinzessin als eigenständige Szene → automatisch 8,5 Sekunden später Abspann.
+- Tatsächliche updateMoon-Methode separat mit VACUUM, METEOR und LUNAR_DUST ausgeführt; unterschiedliches Verhalten der Effekte überprüft.
+- JavaScript-Syntax aller Spieldateien und GitHub-Upload überprüft.
+- Kein echter grafischer iPhone-WebGL-Test.
