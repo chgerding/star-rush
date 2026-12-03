@@ -2,7 +2,7 @@ import * as T from 'three';
 // Ten deliberately different lunar horrors, each with a separate palette, silhouette and idle motion.
 const PALETTES=[0xc9f0e2,0xa35cff,0xe24b71,0x88d337,0xf5a05c,0xcf385b,0x79cbff,0xa5a5bb,0xf4dd47,0x36f4c5];
 const GLOW=[0x83ffdd,0xd18cff,0xff7799,0xc0ff6d,0xffc28e,0xff325e,0x7de9ff,0xd5a5ff,0xfff38b,0x56ffe6];
-function material(color,glow=false){return new T.MeshStandardMaterial({color,roughness:.5,metalness:.18,emissive:glow?color:0x101327,emissiveIntensity:glow?1.1:.25})}
+function material(color,glow=false){const m=new T.MeshStandardMaterial({color,roughness:.5,metalness:.18,emissive:glow?color:0x101327,emissiveIntensity:glow?1.1:.25});if(glow)m.userData.role='glow';return m}
 function add(parent,geo,mat,x=0,y=0,z=0,sx=1,sy=1,sz=1){const m=new T.Mesh(geo,mat);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
 function eye(parent,x,y,z,glow,size=.26){add(parent,new T.SphereGeometry(1,12,10),glow,x,y,z,size,size*.6,size*.42);add(parent,new T.SphereGeometry(1,10,8),material(0x030916),x,y,z-.13,size*.28,size*.33,size*.2)}
 function spine(parent,color,x,y,z,len=1){const s=add(parent,new T.ConeGeometry(.34,len,7),color,x,y,z);s.rotation.z=(x<0?-.3:.3);return s}
@@ -36,9 +36,9 @@ function createAlienGroup(index,small=false){
 }
 export function createAlienBoss(level){
  const kind=(level-10)%10,g=createAlienGroup(kind,false);g.scale.setScalar([1.0,1.03,1.1,1.08,1.14,1.1,1.18,1.18,1.25,1.37][kind]);
- g.rotation.y=0;
+ g.rotation.y=Math.PI;
  const children=g.children.filter(m=>m.isMesh);
- return {group:g,kind:level,setStyle:()=>{},animate:(t,x)=>{g.position.x=x;g.position.y=.2+Math.sin(t*(kind%3+1)*1.5+kind)*.19;g.rotation.y=Math.sin(t*.53+kind)*.16;g.rotation.z=Math.sin(t*.91+kind)*.045;for(let i=0;i<children.length;i++){if(children[i].material?.emissiveIntensity>1)children[i].material.emissiveIntensity=.9+.45*Math.sin(t*5+i)}},dispose:()=>{g.traverse(o=>{if(o.isMesh){o.geometry?.dispose();o.material?.dispose()}})}};
+ return {group:g,kind:level,setStyle:()=>{},animate:(t,x)=>{g.position.x=x;g.position.y=.2+Math.sin(t*(kind%3+1)*1.5+kind)*.19;g.rotation.y=Math.PI+Math.sin(t*.53+kind)*.16;g.rotation.z=Math.sin(t*.91+kind)*.045;for(let i=0;i<children.length;i++){if(children[i].material?.emissiveIntensity>1)children[i].material.emissiveIntensity=.9+.45*Math.sin(t*5+i)}},dispose:()=>{g.traverse(o=>{if(o.isMesh){o.geometry?.dispose();o.material?.dispose()}})}};
 }
 export function createMoonEnemy(type){
  const map={moonCrawler:0,moonWraith:7,moonMite:4};
