@@ -48,3 +48,11 @@
 @keyframes swipeArrow{0%,100%{opacity:.55;transform:translateX(0)}50%{opacity:1;transform:translateX(3px)}}
 @media(max-height:820px){#menu .menu-content{gap:7px;padding-top:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom))}#menu h1{font-size:clamp(39px,10vw,62px)}#menu .lead{margin:0}#menu .desc{font-size:11px;line-height:1.35}#menu .ship-carousel{min-height:181px;padding-top:3px}#menu .ship-visual,#menu .ship-visual svg{height:84px}#menu .ship-model-name{font-size:15px}#menu .ship-model-info{font-size:9px}#menu .choice button{padding:9px 5px}#menu .primary,#menu .secondary{padding:10px}}
 @media(prefers-reduced-motion:reduce){.ship-chevron{animation:none}}
+
+
+/* 7.0.0.1.7: both action buttons the same touch target, including two-finger boost + special. */
+#fireStack{width:128px;max-width:42vw;display:flex;flex-direction:column;align-items:stretch;gap:10px;pointer-events:none}
+#fireStack #fire,#fireStack #superFire{box-sizing:border-box;display:block;width:100%;height:78px;min-height:78px;min-width:0;border-radius:18px;padding:8px 7px;font-size:12px;line-height:1.25;white-space:normal;word-break:normal;touch-action:none;pointer-events:auto}
+#fireStack #superFire[hidden]{display:none}
+#fireStack #superFire[disabled]{opacity:.76;cursor:default}
+#controls #boost{touch-action:none;min-height:78px;height:78px;align-self:flex-end}
