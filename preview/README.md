@@ -1,13 +1,11 @@
-# STAR RUSH NEXT – Version 7.0.0.1.2
+# STAR RUSH NEXT – Version 7.0.0.1.3
 
-- Gegner bei Dämmerung und Nacht mit sichtbaren, selbstleuchtenden Frontleuchten; Drohnen mit bläulichen Positionslichtern.
-- Bossgegner mit vier Markierungsleuchten und einer eigenen schattenfreien Aufhellung bei Nacht.
-- Die Beleuchtung schaltet sich abhängig von der Helligkeit des Tag-Nacht-Zyklus automatisch zu.
-- Boss-Lebenspunkte steigen pro Level und skalieren zusätzlich mit Waffen- und Motor-Upgrades, damit Kämpfe auch bei stärkerem Spieler anspruchsvoll bleiben. Die vorhandenen Boss-Schussmuster bleiben erhalten.
-- Jeder abgeschossene normale Gegner erzeugt eine kleine, typabhängig gefärbte Explosion.
-- Boss-Explosionen steigern ihre Intensität und Zahl der Explosionen mit der Levelnummer.
-- Boss 10 endet mit einer großen stilisierten Pilzwolke, Druckwelle und Lichtblitz; die Sequenz erhält genügend Zeit bis zum Abspann.
-- Effekte verwenden wenige Objekte und keine zusätzlichen Schattenquellen für bessere Performance auf dem iPhone.
-- Die stabile Hauptversion 6.1.0.0.2 und der bestehende Spielstand bleiben unverändert.
+- Neue futuristische Schlusssequenz mit beleuchteter Sci-Fi-Zitadelle, Landebahn, Hover-Gleiter und Prinzessin in futuristischer Kleidung.
+- Producer: Christoph Gerding; ursprüngliche Spielidee: Markus Verloh; Spieletester: Matthias Micheel.
+- Fahrzeuge werden generell heller und erhalten bei Dämmerung/Nacht deutlich stärkere, selbstleuchtende Scheinwerfer und Leuchtstreifen.
+- Bosse bekommen verstärkte Positionslichter, Leuchtstreifen, stärkere Materialaufhellung und eine zusätzliche schattenfreie Lichtquelle bei Nacht.
+- Hellere Fahrzeugmaterialien werden nur bei einer Änderung der Lichtstufe aktualisiert; die Landschaft bleibt unverändert.
+- Sämtliche Gameplay- und Leistungsoptimierungen aus 7.0.0.1.2 bleiben erhalten.
+- Stabile Hauptversion 6.1.0.0.2 und bestehender Spielstand bleiben unverändert.
 
-Prüfung: GitHub-Dateien und JavaScript-Syntax; ein echter iPhone-FPS- und Gameplaytest steht noch aus.
+JavaScript-Syntax wurde geprüft. Die optische Darstellung und FPS auf dem Zielgerät sind noch praktisch zu testen.
