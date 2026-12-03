@@ -1,10 +1,12 @@
-# STAR RUSH NEXT 7.0.0.0.6
+# STAR RUSH NEXT 7.0.0.0.8 – DESERT REBORN
 
-- Neigungssteuerung wird beim Start und Checkpoint-Laden automatisch aktiviert bzw. auf iOS bei Bedarf um Berechtigung gebeten. Touch bleibt Fallback.
-- Bossangriffe: weniger Geschosse, größere Lücken und längere Pausen.
-- Kleine Gegner bewegen sich wesentlich schneller als die Straßenmarkierungen und begegnen dem Spieler von vorn; maximal zwei aktive Kleingegner-Projektile.
-- Abspann: Christoph Gerding als Producer; Markus Verloh als Urheber der ursprünglichen Spielidee; Matthias Micheel weiter als Spieletester.
-- Explosionen deutlich reduziert; unterschiedliche Bossvarianten bleiben erhalten.
-## 7.0.0.0.7
-- Boss-Salven und Boss-Angriffsfrequenz auf den früheren Stand zurückgestellt.
-- Die seltenen Schüsse der entgegenkommenden Kleingegner bleiben unverändert.
+- Kein Easter Egg mehr; Rettungsszene und Abspann neu gestaltet.
+- Producer: Christoph Gerding; ursprüngliche Spielidee: Markus Verloh; Spieletester: Matthias Micheel.
+- Kleine Gegner fahren und fliegen sichtbar zum Spieler; 3D-Richtung korrigiert, Geschoss-Kollision verbessert, kurze Explosion beim Abschuss.
+- Wüstenkulisse mit zyklisch vorbeiziehenden Markierungen, Leitplanken, Wracks, Schildern, Felsen, Büschen und Kakteen.
+- Himmel mit sichtbarer wandernder Sonne, Mond, Sternen und Wolken; Tages- und Nachtzyklus während der Fahrt.
+- Sandsturm als ankommende, verweilende und abziehende Wolkenfront; Warnung vor Eintritt.
+- Boss-Schussfrequenz und Balancing der Kleingegner beibehalten.
+- Bestehender Hauptspielstand bleibt unberührt (separater Preview-Speicher).
+
+Hinweis: Browser-/iPhone-Rendering ist noch praktisch zu testen.
