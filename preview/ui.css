@@ -116,3 +116,8 @@ body.boss-fight #devSkip{top:calc(env(safe-area-inset-top) + 79px)}
 /* Keep controls consistent over lunar backdrop. */
 body.moon-world #hud .nameplate{background:#0b1330e0;border-color:#94baff77}
 body.moon-world #hud .health{border-color:#9df2ff70}
+
+/* Three compact credit controls and safe developer visibility. */
+#devSkip[hidden]{display:none!important}
+.funny-ending .credits-actions button{flex:1;min-width:0;padding:13px 5px;font-size:clamp(9px,2.4vw,12px);white-space:normal;line-height:1.2}
+@media(max-width:390px){#devSkip{right:12px;top:calc(env(safe-area-inset-top) + 71px);font-size:9px;padding:7px 8px}}
