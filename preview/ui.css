@@ -247,3 +247,15 @@ body.boss-fight #upgradeStatus{top:calc(env(safe-area-inset-top) + 115px)}
 .drive-meters.shield-on .shield-track>div{background:linear-gradient(90deg,#72aaff,#c2ffdf)}
 #upgradeStatus{top:calc(env(safe-area-inset-top) + 115px);right:12px;max-width:42%;font-size:8px}
 @media(max-width:390px){.drive-meters{width:142px}.meter-line,.meter-line strong{font-size:8px}}
+
+/* STAR RUSH NEXT 7.0.0.3.5: main-menu regression fix.
+   Bottom-aligned, overflowing flex content hid the vehicle picker on short mobile screens. */
+#menu.panel{align-items:flex-start;justify-content:center;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+#menu>.menu-content{flex:0 0 auto;min-width:0;margin-top:auto;margin-bottom:0}
+#menu .ship-carousel{display:grid!important;min-height:217px;visibility:visible;opacity:1;touch-action:pan-y}
+#menu .ship-slide{display:block;min-width:0;visibility:visible;opacity:1}
+#menu .ship-visual{display:flex;min-height:113px}
+#menu .ship-chevron{display:flex;align-items:center;justify-content:center;z-index:2;min-width:30px;min-height:65px;padding:0;background:transparent;border:0;box-shadow:none;color:#b5efff;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#menu .ship-chevron:active{color:#fff;transform:scale(.94)}
+#menu .ship-chevron:focus-visible{outline:2px solid #8ceeff;outline-offset:1px}
+@media(max-height:700px){#menu>.menu-content{padding-top:calc(10px + env(safe-area-inset-top));padding-bottom:calc(12px + env(safe-area-inset-bottom))}#menu .ship-carousel{min-height:205px}}
