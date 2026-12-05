@@ -1,4 +1,4 @@
-export const VERSION='7.0.0.3.0';
+export const VERSION='7.0.0.3.1';
 export const OLD_SAVE='starRushCheckpoint5';
 export const PREVIEW_SAVE='starRushNextWorld1Preview';
 export const LEVELS=[
