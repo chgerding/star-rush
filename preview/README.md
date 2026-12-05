@@ -1,24 +1,31 @@
-# STAR RUSH NEXT 7.0.0.3.2 — 30 progressively harder bosses and quicker endings
+# STAR RUSH NEXT 7.0.0.3.3 — Motor & Waffen-Evolution
 
-## More challenging boss fights
-- **Every boss gets stronger than the preceding boss**, even at level boundaries between Desert (10→11) and Moon (20→21). Base health uses the absolute level index instead of restarting in each world.
-- Boss health progression: `(110 + levelIndex*17) * (1.12 + levelIndex*.065 + levelIndex²*.0008)` times difficulty and the existing gun upgrade scaling. Every subsequent boss has higher health when measured at the same player upgrade setting.
-- Attack aggression increases continuously by 7% per level index, with shorter time between attacks and shorter warning intervals.
-- Incoming projectiles gain 2.4% extra velocity per level index. Boss movement remains animated as before.
-- Starting around boss 7, attacks gain additional successive bursts: one volley in levels 1–6, two in 7–12, three in 13–18, four in 19–24 and five in 25–30. Volleys have gaps to dodge and vary their aim across repeated shots.
-- Hard cap of 36 simultaneous boss projectiles, preserving mobile performance.
-- All existing weapons, upgrades, DEV jumps, opponents, environments and boss models remain.
+## Motor / Antrieb
+- Höhere MK-Stufe sorgt jetzt für **direkt schnellere seitliche Reaktion** auf die Neigungssteuerung; höhere Motor-Upgrades bringen spürbare Wendigkeit.
+- Neuer Boost-Energievorrat: ab MK 1 ca. 1,59 Sekunden, bis MK 11 ca. 3,99 Sekunden pro voller Ladung. Nach dem Loslassen lädt sich der Boost automatisch wieder auf; höhere Stufen laden schneller.
+- Boost-Geschwindigkeitszuschlag wächst mit der Motorstufe.
+- Ab Antrieb MK 5: eine kurze, sichtbar grün schimmernde Schutzblase beim Aktivieren des Boosts (mit 9 Sekunden eigener Abklingzeit).
+- Ab Antrieb MK 10: ein schneller seitlicher Hyper-Dash in Neigungsrichtung, beim Boost-Aktivieren gemeinsam mit dem Schutzschild.
+- Im HUD werden Antrieb-MK, Boost-Energie, Schildstatus und aktuelle Waffe angezeigt.
 
-## Endings start sooner
-- Boss defeat waits at most 3.25 seconds for the explosion transition, down from a maximum of 4.3 seconds.
-- Alien rescue intro reduced from 8.5 to 4.9 seconds before rolling its credits.
-- Zombie rescue intro reduced from 9.0 to 5.2 seconds.
-- All three credits now scroll in ~21–22 seconds (previously 35–37 seconds); the World 1 next-world question appears at 24 seconds rather than 35, the World 2 question at 33 rather than 49.
-- Princess scenes, jokes, credits content and subsequent world choices remain unchanged.
+## Waffen-Evolution MK 1–16
+| MK | Waffen-Typ | Besonderheiten |
+| --- | --- | --- |
+| 1–2 | Basislaser | Laufende Verbesserung von Schaden und Geschossgeschwindigkeit; Fahrzeuggrundcharakter bleibt |
+| 3–4 | Doppelfeuer | Zwei Kanonen; Spezialwaffe ab MK 3 |
+| 5–7 | Streufeuer | Drei sichtbare Energiegeschosse mit größerer Abdeckung |
+| 8–10 | Durchschlagslaser | Zwei längere, helltürkise Laser, die mehrere Gegner treffen und gegen Bosse zusätzlich wirken |
+| 11–13 | Zielraketen | Laser und separat automatisch zielsuchende orange Energieraketen mit Flächentreffer |
+| 14–16 | Ultimative Energie | Drei große violett-türkise Energiegeschosse mit Durchschlag und begrenztem Flächenschaden, plus Zielrakete |
 
-## Verification
-- Static JS syntax passed for all game modules.
-- Simulated continuous-fire defeats for bosses 1, 6, 10, 11, 16, 20, 21, 26 and 30; each finished successfully.
-- Checked all sampled boss health totals and aggression values increase across world boundaries.
-- The previous favicon, 180x180 iPhone home-screen icon, manifest and stable main game remain unchanged.
-- True mobile browser performance cannot be conclusively verified without an iPhone run.
+- Jeder Ausbau innerhalb der Stufen verstärkt Schaden, Geschwindigkeit und Spezialattacken; aktuelle Stufe und nächste Freischaltung sind im Hangar beschrieben.
+- Auf Mobilgeräten bleiben maximal 34 eigene Projektile gleichzeitig aktiv; höchstens drei zusätzliche Gegner werden pro Flächenexplosion getroffen, um die Grafik-Last zu begrenzen.
+- Der Spezialangriff skaliert weiterhin mit Waffenstufen und wird bei hohen Stufen zusätzlich verbessert.
+- Boss-Lebenspunkte und Angriffslogik bleiben erhalten. Die stärkeren Waffen helfen tatsächlich dabei, Bosse schneller zu besiegen.
+
+## Regressionstests
+- Simulierte Bosskämpfe für Waffen MK 1, 3, 5, 8, 11, 14 und 16 erfolgreich durchgespielt.
+- Gegen denselben Boss erreichten Waffen MK 1 → 16 deutlich kürzere Kampfzeiten (136 s → 12 s in einer kontrollierten Simulation).
+- Antriebsstufen MK 1, 4, 5, 10 und 11 geprüft: Boost-Energienutzung, Aufladen, Schild und Dash funktionieren.
+- Alle 30 Level, drei Welten, DEV +9, drei Prinzessinnen, Home-Screen-Icon, Credits und bisherige Boss-Schwierigkeit bleiben erhalten.
+- JavaScript-Syntax aller Spielmodule geprüft; kein echter iPhone-WebGL-Hardwaretest.
