@@ -223,3 +223,13 @@ body.zombie-world #bossHud{background:#271221dd;border-color:#a8e68e88}
 .funny-credits .credits-content{animation-duration:21s}
 .alien-credits .credits-content{animation-duration:21s}
 .zombie-credits .credits-content{animation:creditsRoll 22s linear both}
+
+/* STAR RUSH NEXT 7.0.0.3.3 — upgrade evolution, active boost/shield readout */
+.upgrade-detail{margin:8px 0 2px;padding:10px 12px;border:1px solid #6be6f04d;border-radius:12px;background:linear-gradient(145deg,#122b3ed8,#0b2031be);text-align:left}
+.upgrade-detail strong{display:block;color:#a6f7ff;font-size:12px;letter-spacing:.4px}
+.upgrade-detail small{display:block;color:#d0dce8;font-size:10px;line-height:1.55;margin-top:5px}
+#upgradeStatus{position:absolute;z-index:8;right:13px;top:calc(env(safe-area-inset-top) + 115px);max-width:48%;padding:6px 8px;border:1px solid #72dfec76;border-radius:9px;color:#b9faff;background:#091b2ade;box-shadow:0 3px 12px #0006;font-size:9px;line-height:1.3;font-weight:800;text-align:right;pointer-events:none}
+#upgradeStatus[hidden]{display:none!important}
+body.boss-fight #upgradeStatus{top:calc(env(safe-area-inset-top) + 115px)}
+@media(max-height:700px){#upgradeStatus{top:calc(env(safe-area-inset-top) + 112px);font-size:8px}}
+@media(max-width:370px){#upgradeStatus{right:10px;max-width:46%;font-size:8px;padding:5px 6px}}
