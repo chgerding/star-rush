@@ -75,7 +75,7 @@ function shipArt(key){
   +'</svg>';
 }
 function carouselMarkup(){return '<div class="ship-carousel" id="shipCarousel" tabindex="0" role="group" aria-label="Fahrzeug wechseln: nach links oder rechts wischen">'
- +'<span class="ship-chevron left" aria-hidden="true">❮</span><div class="ship-slide" id="shipSlide"></div><span class="ship-chevron right" aria-hidden="true">❯</span>'
+ +'<button class="ship-chevron left" type="button" aria-label="Vorheriges Fahrzeug">❮</button><div class="ship-slide" id="shipSlide"></div><button class="ship-chevron right" type="button" aria-label="Nächstes Fahrzeug">❯</button>'
  +'<div class="ship-dots" id="shipDots" aria-hidden="true"></div><div class="ship-swipe-hint">← WISCHEN, UM FAHRZEUG ZU WECHSELN →</div></div>'}
 function paintCarousel(root=document){
  const slide=root.querySelector('#shipSlide'),dots=root.querySelector('#shipDots');
@@ -91,12 +91,22 @@ function stepCarousel(dir){
 }
 function bindCarousel(root=document){
  const el=root.querySelector('#shipCarousel');if(!el)return;
- let origin=null,dragged=false;
- el.addEventListener('pointerdown',e=>{origin={x:e.clientX,y:e.clientY};dragged=false});
- el.addEventListener('pointermove',e=>{if(origin&&Math.abs(e.clientX-origin.x)>14)dragged=true});
- el.addEventListener('pointerup',e=>{if(!origin)return;const dx=e.clientX-origin.x,dy=e.clientY-origin.y;origin=null;if(Math.abs(dx)>=42&&Math.abs(dx)>Math.abs(dy)*1.2)stepCarousel(dx<0?1:-1)});
- el.addEventListener('pointercancel',()=>origin=null);
- el.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();stepCarousel(e.key==='ArrowRight'?1:-1)}});
+ // Rebinding can occur on menu restoration or after entering the hangar.
+ // Never stack duplicate swipe handlers.
+ if(!el.dataset.carouselReady){
+  el.dataset.carouselReady='true';
+  let origin=null;
+  el.addEventListener('pointerdown',e=>{if(e.target.closest?.('.ship-chevron'))return;origin={x:e.clientX,y:e.clientY}});
+  el.addEventListener('pointerup',e=>{
+   if(!origin)return;
+   const dx=e.clientX-origin.x,dy=e.clientY-origin.y;origin=null;
+   if(Math.abs(dx)>=38&&Math.abs(dx)>Math.abs(dy)*1.1)stepCarousel(dx<0?1:-1)
+  });
+  el.addEventListener('pointercancel',()=>origin=null);
+  el.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();stepCarousel(e.key==='ArrowRight'?1:-1)}});
+  el.querySelector('.ship-chevron.left')?.addEventListener('click',e=>{e.preventDefault();stepCarousel(-1)});
+  el.querySelector('.ship-chevron.right')?.addEventListener('click',e=>{e.preventDefault();stepCarousel(1)});
+ }
  paintCarousel(root);
 }
 const originalHTML=panel.innerHTML;
