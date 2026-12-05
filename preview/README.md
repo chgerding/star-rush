@@ -1,15 +1,15 @@
-# STAR RUSH NEXT 7.0.0.3.5 — Fahrzeugauswahl im Hauptmenü repariert
+# STAR RUSH NEXT 7.0.0.3.6 — Kritischen Startfehler behoben
 
-## Fehlerbehebung
-- Die drei Racer (SAND VIPER, TWIN SPEAR, TITAN HAMMER) werden wieder zuverlässig in der Fahrzeugauswahl angezeigt und per horizontalem Swipe gewechselt.
-- Das Hauptmenü verwendet nun auf kleinen iPhone-Bildschirmen ein scrollbares Layout mit korrekt zugänglichem oberen Bereich, statt den Fahrzeugkarussell-Bereich bei zu hohem Inhalt abzuschneiden.
-- Die Fahrzeugauswahl hat zusätzlich direkt antippbare Pfeile links und rechts. Die Pfeiltasten auf der Tastatur funktionieren weiterhin.
-- Schon beim Laden der Hauptseite wird ein SAND-VIPER-SVG direkt im HTML dargestellt, auch wenn die JavaScript-/WebGL-Initialisierung noch nicht abgeschlossen ist.
-- Bei Menü-Rückkehr oder erneutem Binden wird nur ein Satz Swipe-Handler registriert; keine doppelten Bewegungen.
-- Die bestehende Auswahl im Hangar bleibt erhalten.
+## Ursache
+Seit dem Umbau des Antriebsfeuers in Version 7.0.0.3.4 wurde versehentlich in `src/models.js` der benannte Export von `createPlayer` auf die neue Hilfsfunktion `makeThrusterFlame` verschoben. Die Engine importiert jedoch `createPlayer`, wodurch bereits das Laden des JavaScript-Modulgraphen fehlschlug. Dadurch blieb der HTML-Status auf „Initialisiere Grafik ...“ stehen, das Menü-Swipe reagierte nicht und das Spiel konnte nicht starten.
 
-## Tests
-- Echte Karussellfunktionen aus `game.js` im isolierten JS-Test ausgeführt: Startanzeige SAND VIPER, Swipe auf TWIN SPEAR, Pfeil zu TITAN HAMMER und zurück; mehrmaliges Binden legt keine zusätzlichen Handler an.
-- Prüfung aller Spielmodule auf JavaScript-Syntax; GitHub-HTML, neue CSS-Regeln und Versionsnummer überprüft.
-- Die drei Welten, 30 Level, Boss-Anflug, Schild-Upgrades, Flammeneffekte, Prinzessinnen-Finali, DEV +9 und Home-Screen-Icon bleiben unverändert.
-- Echter grafischer Safari-/iPhone-Test steht weiterhin aus.
+## Korrekturen
+- `src/models.js`: `export function createPlayer` wiederhergestellt; `makeThrusterFlame` ist intern, und die vorhandenen Plasmaflammen bleiben erhalten.
+- `src/game.js` und `src/engine.js`: Versionsparameter an kritischen Imports, um alte Moduldateien im Browsercache nicht weiterzuverwenden.
+- `index.html`: Version und Modul-URL aktualisiert.
+- Alle drei Racer und ihre Swipe-Funktion sowie sämtliche 30 Level, Boss-Anflüge, Schild-Upgrades, Flammeneffekte, drei Welten, DEV +9 und Prinzessinnen-Finali bleiben erhalten.
+
+## Prüfung
+- Die benannten Imports sämtlicher lokalen JavaScript-Module wurden mit ihren tatsächlichen Exporten verglichen: alle vorhanden.
+- Alle Spielmodule auf Syntax geprüft.
+- Startfähigkeit ist auf Importebene behoben. Ein vollständiger Safari-/WebGL-Test auf echtem iPhone ist noch offen.
