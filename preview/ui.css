@@ -259,3 +259,28 @@ body.boss-fight #upgradeStatus{top:calc(env(safe-area-inset-top) + 115px)}
 #menu .ship-chevron:active{color:#fff;transform:scale(.94)}
 #menu .ship-chevron:focus-visible{outline:2px solid #8ceeff;outline-offset:1px}
 @media(max-height:700px){#menu>.menu-content{padding-top:calc(10px + env(safe-area-inset-top));padding-bottom:calc(12px + env(safe-area-inset-bottom))}#menu .ship-carousel{min-height:205px}}
+
+/* STAR RUSH 7.0.0.3.7 — boost and shield indicators in lower control cluster.
+   Never overlap the boss health meter or the hit-warning text at the top. */
+#controls{gap:8px;align-items:flex-end}
+#controls #boost{flex:0 0 108px;min-width:108px}
+#controls #driveMeters{position:relative;flex:0 1 124px;width:124px;min-width:90px;max-width:124px;margin:0 0 2px;padding:7px 7px;align-self:flex-end;z-index:1;pointer-events:none}
+#controls #fireStack{margin-left:auto;flex:0 0 auto}
+#controls #driveMeters .meter-line{font-size:8px;letter-spacing:0;gap:3px}
+#controls #driveMeters .meter-line strong{font-size:8px;max-width:76px;text-align:right}
+#controls #driveMeters .drive-track{height:7px}
+@media(max-width:390px){
+ #controls{gap:6px;left:10px;right:10px}
+ #controls #boost{min-width:96px;flex-basis:96px}
+ #controls #driveMeters{width:102px;max-width:102px;min-width:74px;padding:6px 5px}
+ #controls #driveMeters .meter-line,
+ #controls #driveMeters .meter-line strong{font-size:7px}
+ #controls #driveMeters .meter-line{flex-wrap:wrap}
+ #controls #driveMeters .meter-line strong{margin-left:auto}
+ #controls #fireStack button{min-width:100px}
+}
+@media(max-width:350px){
+ #controls #boost{min-width:90px;flex-basis:90px}
+ #controls #driveMeters{min-width:68px;width:78px;max-width:78px}
+ #controls #fireStack button{min-width:92px}
+}
