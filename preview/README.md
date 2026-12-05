@@ -1,15 +1,10 @@
-# STAR RUSH NEXT 7.0.0.3.6 — Kritischen Startfehler behoben
+# STAR RUSH NEXT 7.0.0.3.7 — Boost- und Schildbalken bei den Steuerknöpfen
 
-## Ursache
-Seit dem Umbau des Antriebsfeuers in Version 7.0.0.3.4 wurde versehentlich in `src/models.js` der benannte Export von `createPlayer` auf die neue Hilfsfunktion `makeThrusterFlame` verschoben. Die Engine importiert jedoch `createPlayer`, wodurch bereits das Laden des JavaScript-Modulgraphen fehlschlug. Dadurch blieb der HTML-Status auf „Initialisiere Grafik ...“ stehen, das Menü-Swipe reagierte nicht und das Spiel konnte nicht starten.
+Die Boost- und Schutzschildanzeigen befinden sich nicht mehr unter der linken HUD-Gesundheitsanzeige. Stattdessen sitzen sie direkt neben dem **BOOST**-Knopf im unteren linken Steuerungsbereich und verdecken den Boss-Lebensbalken nicht mehr.
 
-## Korrekturen
-- `src/models.js`: `export function createPlayer` wiederhergestellt; `makeThrusterFlame` ist intern, und die vorhandenen Plasmaflammen bleiben erhalten.
-- `src/game.js` und `src/engine.js`: Versionsparameter an kritischen Imports, um alte Moduldateien im Browsercache nicht weiterzuverwenden.
-- `index.html`: Version und Modul-URL aktualisiert.
-- Alle drei Racer und ihre Swipe-Funktion sowie sämtliche 30 Level, Boss-Anflüge, Schild-Upgrades, Flammeneffekte, drei Welten, DEV +9 und Prinzessinnen-Finali bleiben erhalten.
+- Die beiden Balken sind kompakt und an das iPhone-Hochformat angepasst.
+- BOOST und FEUER bleiben unabhängig und direkt bedienbar.
+- Die dynamischen Prozent- und Schutzschild-Treffer-/Abklinganzeigen funktionieren weiter.
+- 30 Level, Boss-System, Schutzschild-Skalierung, Racer-Auswahl und alle anderen Funktionen bleiben unverändert.
 
-## Prüfung
-- Die benannten Imports sämtlicher lokalen JavaScript-Module wurden mit ihren tatsächlichen Exporten verglichen: alle vorhanden.
-- Alle Spielmodule auf Syntax geprüft.
-- Startfähigkeit ist auf Importebene behoben. Ein vollständiger Safari-/WebGL-Test auf echtem iPhone ist noch offen.
+Der HTML-Aufbau sowie der Code für die Anzeige wurden geprüft. Ein grafischer Test auf dem iPhone ist noch offen.
