@@ -1,0 +1,25 @@
+{
+  "name": "STAR RUSH NEXT",
+  "short_name": "STAR RUSH",
+  "description": "3D-Arcade-Shooter mit Wüste, Alienmond und Zombie-Welt",
+  "start_url": "./?source=homescreen",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#071226",
+  "theme_color": "#101c2a",
+  "icons": [
+    {
+      "src": "./apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
