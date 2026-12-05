@@ -194,10 +194,10 @@ function hitObject(o,s){
  o.dead=true;coins+=o.enemy?6:3;
  engine.explodeAt({x:o.x,y:o.type==='enemyDrone'?1.25:.8,z:o.z},false,s.ultimate?0x73ffea:o.type==='enemyDrone'?0x7be8ff:0xff7a24);
  if(s.splash){
-  for(const other of objects){
+  let splashed=0;for(const other of objects){
    if(other===o||other.dead||!other.enemy)continue;
    if(Math.hypot(other.x-o.x,(other.z-o.z)*.35)<=s.splash){
-    other.dead=true;coins+=6;engine.explodeAt({x:other.x,y:.8,z:other.z},false,0x93f6ec);
+    other.dead=true;coins+=6;engine.explodeAt({x:other.x,y:.8,z:other.z},false,0x93f6ec);if(++splashed>=3)break;
    }
   }
  }
@@ -214,8 +214,8 @@ function spawnPrimaryShots(){
  }else if(stage==='double'){
   for(const dx of [-.47,.47])createWeaponShot(x+dx,0,power*.78,spd,cfg.variant,{size:.94+gun*.012});
  }else if(stage==='scatter'){
-  const spread=[-.115,0,.115];
-  for(let i=0;i<spread.length;i++)createWeaponShot(x+spread[i]*3,spread[i],power*.69,spd,'scatter',{size:1+gun*.018});
+  const spread=[-.045,0,.045];
+  for(let i=0;i<spread.length;i++)createWeaponShot(x+spread[i]*3,spread[i],power*(i===1?1.12:.83),spd,'scatter',{size:1+gun*.018});
  }else if(stage==='pierce'){
   for(const dx of [-.34,.34]){
    createWeaponShot(x+dx,0,power*1.14,spd*1.18,'pierce',{size:1.16+gun*.015,pierce:true,pierces:3});
