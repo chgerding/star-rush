@@ -284,3 +284,9 @@ body.boss-fight #upgradeStatus{top:calc(env(safe-area-inset-top) + 115px)}
  #controls #driveMeters{min-width:68px;width:78px;max-width:78px}
  #controls #fireStack button{min-width:92px}
 }
+
+/* STAR RUSH NEXT 7.1.0: efficient boss mechanics HUD, readable on small phones */
+#bossMechanic{font-size:9px;color:#b8f5d2;letter-spacing:.35px;font-weight:800;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bossName{min-width:0;max-width:83%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#telegraph{font-weight:900}
+@media(max-width:380px){#bossMechanic{font-size:8px}#telegraph{font-size:9px}}
