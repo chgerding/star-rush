@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {DesertWorld} from './world.js';
-import {createPlayer,createBoss,createPickup,createObstacle} from './models.js';
+import {createPlayer,createBoss,createPickup,createObstacle} from './models.js?v=7.0.0.3.6';
 import {createAlienBoss,createMoonEnemy,alienPalette} from './aliens.js';
 import {createZombieBoss,createZombieEnemy,zombiePalette} from './zombies.js';
 const sparkleMat=color=>new T.MeshBasicMaterial({color,transparent:true,opacity:.88,blending:T.AdditiveBlending,depthWrite:false});
