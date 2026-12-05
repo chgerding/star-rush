@@ -233,3 +233,17 @@ body.zombie-world #bossHud{background:#271221dd;border-color:#a8e68e88}
 body.boss-fight #upgradeStatus{top:calc(env(safe-area-inset-top) + 115px)}
 @media(max-height:700px){#upgradeStatus{top:calc(env(safe-area-inset-top) + 112px);font-size:8px}}
 @media(max-width:370px){#upgradeStatus{right:10px;max-width:46%;font-size:8px;padding:5px 6px}}
+
+/* STAR RUSH 7.0.0.3.4: status bars below integrity at the LEFT, no intrusive center overlay */
+.drive-meters{width:clamp(125px,36vw,190px);margin-top:7px;padding:7px 9px;border-radius:10px;border:1px solid #6be4ed66;background:linear-gradient(130deg,#081a2fe8,#09283acf);box-shadow:0 3px 12px #0005}
+.drive-meters[hidden]{display:none!important}
+.meter-line{display:flex;align-items:center;justify-content:space-between;gap:4px;color:#cbfaff;letter-spacing:.3px;font-size:9px;font-weight:800;line-height:1.55}
+.meter-line strong{font-size:9px;color:white;white-space:nowrap}
+.drive-track{height:8px;overflow:hidden;border-radius:5px;background:#1a3b49;border:1px solid #4d899c77;margin-bottom:4px}
+.drive-track:last-child{margin-bottom:0}
+.drive-track>div{height:100%;width:0%;border-radius:4px;transition:width .12s linear;background:linear-gradient(90deg,#1367e4,#5ce9ff);box-shadow:0 0 7px #43ceff8c}
+.drive-track.shield-track{background:#183a2f}
+.drive-track.shield-track>div{background:linear-gradient(90deg,#20965f,#aaffdc);box-shadow:0 0 7px #62ffb98a}
+.drive-meters.shield-on .shield-track>div{background:linear-gradient(90deg,#72aaff,#c2ffdf)}
+#upgradeStatus{top:calc(env(safe-area-inset-top) + 115px);right:12px;max-width:42%;font-size:8px}
+@media(max-width:390px){.drive-meters{width:142px}.meter-line,.meter-line strong{font-size:8px}}
