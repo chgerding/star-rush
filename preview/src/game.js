@@ -1,4 +1,4 @@
-import {SceneEngine} from './engine.js?v=7.0.0.3.6';
+import {SceneEngine} from './engine.js?v=7.1.0';
 import {bossDesign,bossPhase,attackFor,bossAttackPattern,bossTelegraph} from './boss-patterns.js?v=7.1.0';
 import {VERSION,LEVELS,BOSS_NAMES,MOON_BOSS_NAMES,ZOMBIE_BOSS_NAMES,clamp,readLegacy,readPreview as readPreviewOnly,savePreview} from './config.js';
 const SHIPS={
@@ -331,7 +331,7 @@ if(boss){
 for(const b of bullets){
  if(b.homing){const d=clamp(x-b.x,-dt*2.7,dt*2.7);b.x+=d}
  if(b.gravity&&b.z>-17&&b.z<7){x=clamp(x+clamp(b.x-x,-1,1)*dt*.6,-4.7,4.7)}
- b.x+=b.vx*dt;b.z+=b.vz*(b.slow?.72:1)*dt;if(b.z>1.8&&b.z<5.8&&Math.abs(b.x-x)<(1.0+b.r)){b.dead=true;engine.explodeAt({x:b.x,y:.95,z:b.z},false,b.special?0xc571ff:b.enemy?0x76d8ff:0xff9150);damage();if(b.drain&&boss)boss.hp=Math.min(boss.max,boss.hp+boss.max*.007)}if(b.z>17)b.dead=true}
+ b.x+=b.vx*dt;b.z+=b.vz*(b.slow?.72:1)*dt;if(b.z>1.8&&b.z<5.8&&Math.abs(b.x-x)<(1.0+b.r)){b.dead=true;engine.explodeAt({x:b.x,y:.95,z:b.z},false,b.special?0xc571ff:b.enemy?0x76d8ff:0xff9150);damage();if(b.drain&&boss)boss.hp=Math.min(boss.max*.55,boss.hp+boss.max*.0015)}if(b.z>17)b.dead=true}
 objects=objects.filter(o=>!o.dead&&o.z<18);shots=shots.filter(s=>!s.dead);bullets=bullets.filter(b=>!b.dead);if(boss){$('bossBar').style.width=100*clamp(boss.hp/boss.max,0,1)+'%';$('bossPercent').textContent=Math.round(100*clamp(boss.hp/boss.max,0,1))+'%';$('bossName').textContent=currentBossName()+' · '+(level+1)+'/30 · PHASE '+boss.phase+' · '+boss.parts.filter(p=>p.hp>0).length+'/'+boss.parts.length+' KERNE'}}
 function drawOverlay(){$('devSkip').hidden=!['menu','play','pause','shop'].includes(mode);ctx.clearRect(0,0,390,844);if(notice&&performance.now()>noticeUntil){$('banner').style.opacity=0;notice=''}$('healthNum').textContent=hp+'/'+maxHp();$('healthBar').style.width=100*clamp(hp/maxHp(),0,1)+'%';$('healthBar').style.background=hp/maxHp()<.34?'#ff536e':'linear-gradient(90deg,#23bd91,#86ffd1)';$('money').textContent='◆ '+coins;$('level').textContent='WELT '+(zombie()?3:lunar()?2:1)+' · LEVEL '+Math.min(30,level+1)+'/30';$('shipName').textContent=shipCfg().label;$('shipWeapon').textContent=shipCfg().weapon;const weatherTag=$('weatherTag');if(mode==='play'&&weather!=='SUN'&&weather!=='VACUUM'&&weather!=='HAUNTED'){weatherTag.hidden=false;weatherTag.textContent=weather==='GRAVE_FOG'?'GRABNEBEL':weather==='BLOOD_RAIN'?'BLUTREGEN':weather==='ECLIPSE'?'FINSTERNIS':weather==='METEOR'?'METEORITEN':weather==='LUNAR_DUST'?'MONDSTAUB':weather==='DUST'?'SANDSTURM · SICHT SCHLECHT':weather==='RAIN'?'REGEN':weather==='FOG'?'NEBEL':weather==='HAIL'?'HAGEL':'SCHNEE';}else weatherTag.hidden=true;const driveTag=$('upgradeStatus');if(driveTag){driveTag.hidden=mode!=='play';driveTag.textContent='WAFFE MK '+gun+' · '+weaponStageName()}
  const meter=$('driveMeters');if(meter){
