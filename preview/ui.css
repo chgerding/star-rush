@@ -218,3 +218,8 @@ body.zombie-world #bossHud{background:#271221dd;border-color:#a8e68e88}
 @media(prefers-reduced-motion:reduce){.zombie-finale .zombie-princess-svg,.zombie-finale .zombie-rescue-heart,.zombie-bat,.zombie-helper,.zombie-helper-sign{animation:none!important}.zombie-helper{opacity:1}.zombie-helper-sign{transform:rotate(-8deg) scale(1)}}
 /* The alien finale gains a third action only after the original rescue intro. */
 .alien-finale .credits-actions button{flex:1;min-width:0}
+
+/* 7.0.0.3.2 — quicker credits, while princess rescue scenes remain visible first. */
+.funny-credits .credits-content{animation-duration:21s}
+.alien-credits .credits-content{animation-duration:21s}
+.zombie-credits .credits-content{animation:creditsRoll 22s linear both}
