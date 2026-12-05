@@ -183,12 +183,75 @@ function bossFire(b){
 }
 function enemyFire(o){const tx=clamp(x+(Math.random()-.5)*2.1,-5.6,5.6),dist=Math.max(10,Math.abs(3.8-o.z)),speed=(o.type==='zombieGhost'?27:o.type==='enemyDrone'||o.type==='moonWraith'?25:21)*dangerScale();bullets.push({id:nextId(),x:o.x,z:o.z+.4,vx:(tx-o.x)/dist*speed,vz:speed,r:o.type==='enemyDrone'?.27:.24,enemy:true,alien:lunar(),zombie:zombie()});o.shootCd=((o.type==='enemyDrone'||o.type==='moonWraith'||o.type==='zombieGhost')?2.75:3.4)/dangerScale()+Math.random()*1.4}
 function completeBoss(){document.body.classList.remove('boss-fight');coins+=100+level*24;level++;hp=Math.min(maxHp(),hp+1);engine.loadBoss(-1);boss=null;bullets=[];shots=[];$('bossHud').hidden=true;save();if(level===10){showCredits()}else if(level===20){showFinalVictory()}else if(level>=30){showZombieFinale()}else{showMessage('CHECKPOINT GESPEICHERT',1.4);shop()}}
-function hitObject(o,s){if(o.dead||s.dead)return;o.dead=true;s.dead=true;coins+=o.enemy?6:3;engine.explodeAt({x:o.x,y:o.type==='enemyDrone'?1.25:.8,z:o.z},false,o.type==='enemyDrone'?0x7be8ff:0xff7a24)}
-function spawnPrimaryShots(){const cfg=shipCfg(),boostMul=1+Math.max(0,gun-1)*.28,spd=cfg.speed+gun*2;if(cfg.mode==='double'){const xs=[x-.46,x+.46];xs.forEach((sx,i)=>shots.push({id:nextId(),x:sx,z:.65,v:spd,damage:cfg.damage*boostMul,size:.93,variant:cfg.variant,charge:false}));}else if(cfg.mode==='heavy'){shots.push({id:nextId(),x,z:.65,v:spd*.94,damage:cfg.damage*boostMul,size:1.18,variant:cfg.variant,charge:false,big:true});}else{shots.push({id:nextId(),x,z:.65,v:spd,damage:cfg.damage*boostMul,size:1.02,variant:cfg.variant,charge:false,big:gun>=4});}}
-function triggerSpecial(){if(mode!=='play'||!specialReady())return;const cfg=shipCfg(),dmg=cfg.specialDamage+gun*1.65,size=cfg.specialSize+(gun-3)*.08;specialCharge=0;if(ship==='twin'){for(const sx of [x-.62,x+.62])shots.push({id:nextId(),x:sx,z:.65,v:88,damage:dmg*.85,size,variant:'nova',charge:true,big:true});}else if(ship==='hammer'){shots.push({id:nextId(),x,z:.65,v:82,damage:dmg*1.2,size:size*1.1,variant:'nova',charge:true,big:true});}else{shots.push({id:nextId(),x,z:.65,v:86,damage:dmg,size,variant:'nova',charge:true,big:true});}showMessage(cfg.special+' BEREIT!',.55);syncUi()}
-function update(dt){if(mode!=='play')return;const speed=(boost?1.75:1)*(1+motor*.045),run=dt*speed;travel+=run;weather=(zombie()?zombieWeatherNames:lunar()?moonWeatherNames:weatherNames)[Math.floor(travel/19+level*.45)%weatherNames.length];if(weather!==lastWeather){if(weather==='DUST')showMessage('SANDSTURM – SICHT EINGESCHRÄNKT!',1.4);if(weather==='METEOR')showMessage('METEORITEN IN SICHT!',1.1);if(weather==='LUNAR_DUST')showMessage('MONDSTAUB-WIRBEL!',1.1);if(weather==='GRAVE_FOG')showMessage('GRABNEBEL ZIEHT AUF!',1.1);if(weather==='BLOOD_RAIN')showMessage('BLUTREGEN!',1.1);if(weather==='ECLIPSE')showMessage('DIE SONNE VERDUNKELT SICH!',1.1);lastWeather=weather}if(specialVisible())specialCharge=Math.min(1,specialCharge+dt*(shipCfg().charge+Math.max(0,gun-3)*.025));x+=(steer*4.5-x)*Math.min(1,dt*9);invuln=Math.max(0,invuln-dt);spawnTimer-=run;shotTimer-=dt;if(!boss){bossTimer+=run;if(spawnTimer<=0){spawnObject();spawnTimer=.74/dangerScale()}if(bossTimer>=18){bossTimer=0;bossStart()}}if(fire&&shotTimer<=0){spawnPrimaryShots();shotTimer=shipCfg().cooldown/Math.sqrt(1+Math.max(0,gun-1)*.45)}
+function hitObject(o,s){
+ if(o.dead||s.dead)return;
+ if(s.pierce){
+  if(!s.hitIds)s.hitIds=new Set();
+  if(s.hitIds.has(o.id))return;
+  s.hitIds.add(o.id);s.pierces=(s.pierces||1)-1;
+  if(s.pierces<=0)s.dead=true
+ }else s.dead=true;
+ o.dead=true;coins+=o.enemy?6:3;
+ engine.explodeAt({x:o.x,y:o.type==='enemyDrone'?1.25:.8,z:o.z},false,s.ultimate?0x73ffea:o.type==='enemyDrone'?0x7be8ff:0xff7a24);
+ if(s.splash){
+  for(const other of objects){
+   if(other===o||other.dead||!other.enemy)continue;
+   if(Math.hypot(other.x-o.x,(other.z-o.z)*.35)<=s.splash){
+    other.dead=true;coins+=6;engine.explodeAt({x:other.x,y:.8,z:other.z},false,0x93f6ec);
+   }
+  }
+ }
+}
+function createWeaponShot(sx,heading,damage,spd,variant,extra={}){
+ if(shots.length>=maxShots)return;
+ shots.push({id:nextId(),x:sx,z:.65,v:spd,vx:heading,damage,size:extra.size||1.02,variant,charge:false,...extra});
+}
+function spawnPrimaryShots(){
+ const cfg=shipCfg(),stage=weaponStage(),power=cfg.damage*(1+Math.max(0,gun-1)*.31),spd=cfg.speed+gun*2.7;
+ if(stage==='basic'){
+  if(cfg.mode==='double'){for(const dx of [-.42,.42])createWeaponShot(x+dx,0,power*.78,spd,cfg.variant,{size:.9})}
+  else createWeaponShot(x,0,power,spd,cfg.variant,{size:cfg.mode==='heavy'?1.2:1.04});
+ }else if(stage==='double'){
+  for(const dx of [-.47,.47])createWeaponShot(x+dx,0,power*.78,spd,cfg.variant,{size:.94+gun*.012});
+ }else if(stage==='scatter'){
+  const spread=[-.115,0,.115];
+  for(let i=0;i<spread.length;i++)createWeaponShot(x+spread[i]*3,spread[i],power*.69,spd,'scatter',{size:1+gun*.018});
+ }else if(stage==='pierce'){
+  for(const dx of [-.34,.34]){
+   createWeaponShot(x+dx,0,power*1.14,spd*1.18,'pierce',{size:1.16+gun*.015,pierce:true,pierces:3});
+  }
+ }else if(stage==='homing'){
+  for(const dx of [-.44,.44])createWeaponShot(x+dx,0,power*.96,spd*1.13,'pierce',{size:1.16,pierce:true,pierces:2});
+  if(homingTimer<=0){createWeaponShot(x,0,power*1.45,spd*.85,'homing',{size:1.34,homing:true,splash:1.8});homingTimer=.72-(gun-11)*.08}
+ }else{
+  for(const dx of [-.6,0,.6])createWeaponShot(x+dx,dx*.033,power*.86,spd*1.16,'ultimate',{size:1.42+gun*.018,ultimate:true,pierce:true,pierces:3,splash:2.1});
+  if(homingTimer<=0){createWeaponShot(x,0,power*1.8,spd*.85,'homing',{size:1.4,homing:true,splash:2.1});homingTimer=.68}
+ }
+}
+function triggerSpecial(){
+ if(mode!=='play'||!specialReady())return;
+ const cfg=shipCfg(),dmg=cfg.specialDamage+gun*1.95,size=cfg.specialSize+(gun-3)*.10;
+ specialCharge=0;
+ const variant=gun>=14?'ultimate':'nova',splash=gun>=8?2.25:0;
+ if(ship==='twin'){for(const sx of [x-.62,x+.62])createWeaponShot(sx,0,dmg*.85,88,variant,{size,charge:true,big:true,splash,ultimate:gun>=14})}
+ else if(ship==='hammer')createWeaponShot(x,0,dmg*1.2,82,variant,{size:size*1.1,charge:true,big:true,splash,ultimate:gun>=14});
+ else createWeaponShot(x,0,dmg,86,variant,{size,charge:true,big:true,splash,ultimate:gun>=14});
+ showMessage(cfg.special+' ABGEFEUERT!',.55);syncUi()
+}
+function update(dt){if(mode!=='play')return;shieldCooldown=Math.max(0,shieldCooldown-dt);shieldTime=Math.max(0,shieldTime-dt);homingTimer=Math.max(0,homingTimer-dt);
+ const initialBoost=boost&&!boostWasPressed&&boostEnergy>.08;
+ if(initialBoost&&motor>=5&&shieldCooldown<=0){
+  shieldTime=.65+Math.min(.5,(motor-5)*.07);shieldCooldown=9;invuln=Math.max(invuln,shieldTime);
+  if(motor>=10){x=clamp(x+(steer*4.5-x)*.64,-5.7,5.7);showMessage('HYPER-DASH + SCHUTZSCHILD',.7)}
+  else showMessage('BOOST-SCHUTZSCHILD AKTIV',.7)
+ }
+ boostWasPressed=boost;
+ boostActive=boost&&boostEnergy>.005;
+ if(boostActive)boostEnergy=Math.max(0,boostEnergy-dt/boostDuration());
+ else boostEnergy=Math.min(1,boostEnergy+dt*boostRecharge());
+ const speed=(boostActive?(1.55+motor*.065):1)*(1+motor*.024),run=dt*speed;travel+=run;weather=(zombie()?zombieWeatherNames:lunar()?moonWeatherNames:weatherNames)[Math.floor(travel/19+level*.45)%weatherNames.length];if(weather!==lastWeather){if(weather==='DUST')showMessage('SANDSTURM – SICHT EINGESCHRÄNKT!',1.4);if(weather==='METEOR')showMessage('METEORITEN IN SICHT!',1.1);if(weather==='LUNAR_DUST')showMessage('MONDSTAUB-WIRBEL!',1.1);if(weather==='GRAVE_FOG')showMessage('GRABNEBEL ZIEHT AUF!',1.1);if(weather==='BLOOD_RAIN')showMessage('BLUTREGEN!',1.1);if(weather==='ECLIPSE')showMessage('DIE SONNE VERDUNKELT SICH!',1.1);lastWeather=weather}if(specialVisible())specialCharge=Math.min(1,specialCharge+dt*(shipCfg().charge+Math.max(0,gun-3)*.025));x+=(steer*4.5-x)*Math.min(1,dt*(8+motor*1.45));invuln=Math.max(0,invuln-dt);spawnTimer-=run;shotTimer-=dt;if(!boss){bossTimer+=run;if(spawnTimer<=0){spawnObject();spawnTimer=.74/dangerScale()}if(bossTimer>=18){bossTimer=0;bossStart()}}if(fire&&shotTimer<=0){spawnPrimaryShots();shotTimer=shipCfg().cooldown/Math.sqrt(1+Math.max(0,gun-1)*.28)}
 for(const o of objects){if(o.enemy){o.z+=dt*(o.speed||60)*speed*dangerScale();o.aim=clamp(Math.atan2((x-o.x),Math.max(1,3.8-o.z)),-.26,.26);if(['enemyBike','enemyBuggy','moonCrawler','moonMite','zombieWalker','zombieRunner','zombieCrawler'].includes(o.type))o.x=clamp(o.x+Math.sin(travel*8+o.phase)*o.weave*dt,-5.5,5.5);if(o.type==='enemyDrone'||o.type==='moonWraith'||o.type==='zombieGhost')o.x=clamp(o.x+Math.sin(travel*5+o.phase)*.9*dt,-5.7,5.7);o.shootCd-=dt;if(o.shoot&&o.z>-58&&o.z<-20&&o.shootCd<=0&&bullets.filter(b=>b.enemy&&!b.dead).length<maxEnemyShots())enemyFire(o)}else o.z+=dt*31*speed;if(o.z>1.8&&o.z<5.8&&Math.abs(o.x-x)<(o.enemy?1.18:1.08)){o.dead=true;if(o.type==='heart')hp=Math.min(maxHp(),hp+1);else if(o.type==='gem')coins+=5;else if(o.enemy){engine.explodeAt({x:o.x,y:o.type==='enemyDrone'?1.2:.8,z:o.z},false,o.type==='enemyDrone'?0x7be8ff:0xff6f2b);damage()}else damage()}}
-for(const s of shots){const oldZ=s.z;s.z-=dt*s.v;for(const o of objects){if(s.dead)break;if(!o.dead&&o.type!=='gem'&&o.type!=='heart'&&o.z>=s.z-1.6&&o.z<=oldZ+1.6&&Math.abs(s.x-o.x)<1.25+(s.size-.9)*.6)hitObject(o,s)}if(boss&&s.z<=-46&&!s.dead&&Math.abs(s.x-boss.x)<2.2+level*.018+(s.charge?.4:0)){boss.hp-=s.damage;s.dead=true;engine.flash(new engine.player.group.position.constructor(s.x,1.5,-47),s.variant==='lance'?0x75e3ff:s.variant==='plasma'?0xff9f4c:0x65ffe3);if(boss.hp<=0){mode='explosion';fire=boost=false;bullets=[];shots=[];$('bossHud').hidden=true;const duration=engine.explodeBoss(boss.kind,boss.x,-48);showMessage([9,19,29].includes(boss.kind)?'FINALER BOSS ZERSTÖRT!':'BOSS ZERSTÖRT!',1.35);window.setTimeout(()=>{if(mode==='explosion')completeBoss()},Math.ceil(Math.min(duration,3.25)*1000));break}}if(s.z<-132)s.dead=true}
+for(const s of shots){const oldZ=s.z;s.z-=dt*s.v;if(s.vx)s.x+=s.vx*dt*s.v;if(s.homing){const targets=objects.filter(o=>o.enemy&&!o.dead&&o.z<s.z).sort((a,b)=>Math.hypot(a.x-s.x,(a.z-s.z)*.2)-Math.hypot(b.x-s.x,(b.z-s.z)*.2));const target=boss?boss:targets[0];if(target)s.x+=clamp(target.x-s.x,-dt*(6+gun*.4),dt*(6+gun*.4))}for(const o of objects){if(s.dead)break;if(!o.dead&&o.type!=='gem'&&o.type!=='heart'&&(!s.hitIds||!s.hitIds.has(o.id))&&o.z>=s.z-1.6&&o.z<=oldZ+1.6&&Math.abs(s.x-o.x)<1.25+(s.size-.9)*.6)hitObject(o,s)}if(boss&&s.z<=-46&&!s.dead&&Math.abs(s.x-boss.x)<2.2+level*.018+(s.charge?.4:0)){boss.hp-=s.damage*(s.pierce?1.23:1);s.dead=true;engine.flash(new engine.player.group.position.constructor(s.x,1.5,-47),s.ultimate?0xb6fff9:s.variant==='lance'?0x75e3ff:s.variant==='plasma'?0xff9f4c:0x65ffe3);if(boss.hp<=0){mode='explosion';fire=boost=false;bullets=[];shots=[];$('bossHud').hidden=true;const duration=engine.explodeBoss(boss.kind,boss.x,-48);showMessage([9,19,29].includes(boss.kind)?'FINALER BOSS ZERSTÖRT!':'BOSS ZERSTÖRT!',1.35);window.setTimeout(()=>{if(mode==='explosion')completeBoss()},Math.ceil(Math.min(duration,3.25)*1000));break}}if(s.z<-132)s.dead=true}
 if(boss){
  boss.clock+=dt;boss.x=Math.sin(boss.clock*(.75+level*.055))*3.3;
  boss.attack-=dt;
@@ -210,8 +273,8 @@ if(boss){
 }
 for(const b of bullets){b.x+=b.vx*dt;b.z+=b.vz*dt;if(b.z>1.8&&b.z<5.8&&Math.abs(b.x-x)<(1.0+b.r)){b.dead=true;engine.explodeAt({x:b.x,y:.95,z:b.z},false,b.special?0xc571ff:b.enemy?0x76d8ff:0xff9150);damage()}if(b.z>17)b.dead=true}
 objects=objects.filter(o=>!o.dead&&o.z<18);shots=shots.filter(s=>!s.dead);bullets=bullets.filter(b=>!b.dead);if(boss){$('bossBar').style.width=100*clamp(boss.hp/boss.max,0,1)+'%';$('bossPercent').textContent=Math.round(100*clamp(boss.hp/boss.max,0,1))+'%';$('bossName').textContent=currentBossName()+' · '+(level+1)+'/30'}}
-function drawOverlay(){$('devSkip').hidden=!['menu','play','pause','shop'].includes(mode);ctx.clearRect(0,0,390,844);if(notice&&performance.now()>noticeUntil){$('banner').style.opacity=0;notice=''}$('healthNum').textContent=hp+'/'+maxHp();$('healthBar').style.width=100*clamp(hp/maxHp(),0,1)+'%';$('healthBar').style.background=hp/maxHp()<.34?'#ff536e':'linear-gradient(90deg,#23bd91,#86ffd1)';$('money').textContent='◆ '+coins;$('level').textContent='WELT '+(zombie()?3:lunar()?2:1)+' · LEVEL '+Math.min(30,level+1)+'/30';$('shipName').textContent=shipCfg().label;$('shipWeapon').textContent=shipCfg().weapon;const weatherTag=$('weatherTag');if(mode==='play'&&weather!=='SUN'&&weather!=='VACUUM'&&weather!=='HAUNTED'){weatherTag.hidden=false;weatherTag.textContent=weather==='GRAVE_FOG'?'GRABNEBEL':weather==='BLOOD_RAIN'?'BLUTREGEN':weather==='ECLIPSE'?'FINSTERNIS':weather==='METEOR'?'METEORITEN':weather==='LUNAR_DUST'?'MONDSTAUB':weather==='DUST'?'SANDSTURM · SICHT SCHLECHT':weather==='RAIN'?'REGEN':weather==='FOG'?'NEBEL':weather==='HAIL'?'HAGEL':'SCHNEE';}else weatherTag.hidden=true;const sf=$('superFire');sf.hidden=!specialVisible();if(specialVisible()){sf.disabled=!specialReady();const pct=Math.round(specialCharge*100);sf.innerHTML=specialReady()?`✹ ${shipCfg().special}`:`✹ AUFLADEN ${pct}%`;}}
-function loop(t){const dt=Math.min(.04,(t-last)/1000||.016);last=t;update(dt);engine.render({playing:mode==='play',x,travel,steer,boost,boss:mode==='explosion'?null:boss,objects,shots,bullets,weather,onQualityDrop:()=>{quality='performance';showMessage('GRAFIK AUTOMATISCH ANGEPASST',1.7)}},dt);drawOverlay();requestAnimationFrame(loop)}
+function drawOverlay(){$('devSkip').hidden=!['menu','play','pause','shop'].includes(mode);ctx.clearRect(0,0,390,844);if(notice&&performance.now()>noticeUntil){$('banner').style.opacity=0;notice=''}$('healthNum').textContent=hp+'/'+maxHp();$('healthBar').style.width=100*clamp(hp/maxHp(),0,1)+'%';$('healthBar').style.background=hp/maxHp()<.34?'#ff536e':'linear-gradient(90deg,#23bd91,#86ffd1)';$('money').textContent='◆ '+coins;$('level').textContent='WELT '+(zombie()?3:lunar()?2:1)+' · LEVEL '+Math.min(30,level+1)+'/30';$('shipName').textContent=shipCfg().label;$('shipWeapon').textContent=shipCfg().weapon;const weatherTag=$('weatherTag');if(mode==='play'&&weather!=='SUN'&&weather!=='VACUUM'&&weather!=='HAUNTED'){weatherTag.hidden=false;weatherTag.textContent=weather==='GRAVE_FOG'?'GRABNEBEL':weather==='BLOOD_RAIN'?'BLUTREGEN':weather==='ECLIPSE'?'FINSTERNIS':weather==='METEOR'?'METEORITEN':weather==='LUNAR_DUST'?'MONDSTAUB':weather==='DUST'?'SANDSTURM · SICHT SCHLECHT':weather==='RAIN'?'REGEN':weather==='FOG'?'NEBEL':weather==='HAIL'?'HAGEL':'SCHNEE';}else weatherTag.hidden=true;const driveTag=$('upgradeStatus');if(driveTag){driveTag.hidden=mode!=='play';driveTag.textContent='ANTRIEB MK '+motor+' · BOOST '+Math.round(boostEnergy*100)+'%'+(shieldTime>0?' · SCHILD AKTIV':motor>=5&&shieldCooldown>0?' · SCHILD '+Math.ceil(shieldCooldown)+'s':'')+' | WAFFE MK '+gun+' · '+weaponStageName()}const sf=$('superFire');sf.hidden=!specialVisible();if(specialVisible()){sf.disabled=!specialReady();const pct=Math.round(specialCharge*100);sf.innerHTML=specialReady()?`✹ ${shipCfg().special}`:`✹ AUFLADEN ${pct}%`;}}
+function loop(t){const dt=Math.min(.04,(t-last)/1000||.016);last=t;update(dt);engine.render({playing:mode==='play',x,travel,steer,boost:boostActive,shield:shieldTime>0,boss:mode==='explosion'?null:boss,objects,shots,bullets,weather,onQualityDrop:()=>{quality='performance';showMessage('GRAFIK AUTOMATISCH ANGEPASST',1.7)}},dt);drawOverlay();requestAnimationFrame(loop)}
 
 function skipNineLevels(){
  if(!['menu','play','pause','shop'].includes(mode))return;
@@ -222,7 +285,7 @@ function skipNineLevels(){
  // Developer progression: grant power appropriate to the target level, never downgrade earned upgrades.
  gun=Math.max(gun,Math.min(16,1+Math.floor(level/2)));
  motor=Math.max(motor,Math.min(11,1+Math.floor(level/3)));
- hp=maxHp();invuln=2;specialCharge=1;shotTimer=0;attackCount=0;
+ hp=maxHp();invuln=2;specialCharge=1;shotTimer=0;attackCount=0;boostEnergy=1;boostActive=false;boostWasPressed=false;shieldTime=0;shieldCooldown=0;homingTimer=0;
  engine.loadBoss(-1);boss=null;objects=[];shots=[];bullets=[];
  document.body.classList.remove('boss-fight');
  mode='play';panel.hidden=true;travel=0;bossTimer=0;spawnTimer=.36;
