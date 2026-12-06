@@ -1,5 +1,4 @@
-import {SceneEngine} from './engine.js?v=7.1.0';
-import {bossDesign,bossPhase,attackFor,bossAttackPattern,bossTelegraph} from './boss-patterns.js?v=7.1.0';
+import {SceneEngine} from './engine.js?v=7.0.0.3.6';
 import {VERSION,LEVELS,BOSS_NAMES,MOON_BOSS_NAMES,ZOMBIE_BOSS_NAMES,clamp,readLegacy,readPreview as readPreviewOnly,savePreview} from './config.js';
 const SHIPS={
   viper:{name:'SAND VIPER',label:'SAND VIPER',desc:'Schmaler Renn-Pod mit schneller Impuls-Kanone.',weapon:'IMPULS-KANONE',variant:'pulse',mode:'single',cooldown:.26,damage:1.0,speed:74,special:'SOLARBLAST',charge:.14,specialDamage:5.6,specialSize:1.7},
@@ -29,7 +28,6 @@ const bossHealthScale=()=>1.12+.065*level+.0008*level*level;
 const bossAggression=()=>1+.07*level;
 const bossVolleyCount=()=>Math.min(5,1+Math.floor(level/6));
 const maxBossProjectiles=36;
-const maxBossSummons=3;
 const shipCfg=()=>SHIPS[ship];
 const weaponStage=()=>gun>=14?'ultimate':gun>=11?'homing':gun>=8?'pierce':gun>=5?'scatter':gun>=3?'double':'basic';
 const weaponStageName=()=>({basic:'BASISLASER',double:'DOPPELFEUER',scatter:'STREUFEUER',pierce:'DURCHSCHLAGSLASER',homing:'ZIELRAKETEN',ultimate:'ULTIMATIVER PLASMABLITZ'})[weaponStage()];
@@ -175,54 +173,35 @@ function damage(){
 }
 function makeObject(type){const lanes=[-4.24,-2.12,0,2.12,4.24],id=nextId(),x=lanes[Math.floor(Math.random()*lanes.length)],phase=Math.random()*6.28;if(type==='heart'||type==='gem'||type==='crate'||type==='car')return {id,type,x,z:-120,rot:0,spin:type==='car'?0.2:0,phase};const obj={id,type,x,z:-94-Math.random()*12,phase,enemy:true,aim:0,shootCd:2.0+Math.random()*1.7,shoot:type==='zombieGhost'?true:type==='enemyDrone'||type==='moonWraith'?Math.random()<.68:type==='enemyBuggy'||type==='moonCrawler'?Math.random()<.42:Math.random()<.26};if(type==='zombieWalker'){obj.speed=54+Math.random()*7;obj.weave=.13;obj.shoot=Math.random()<.2}else if(type==='zombieRunner'){obj.speed=78+Math.random()*10;obj.weave=.42;obj.shoot=Math.random()<.30}else if(type==='zombieCrawler'){obj.speed=69+Math.random()*8;obj.weave=.3;obj.shoot=Math.random()<.18}else if(type==='zombieGhost'){obj.speed=59+Math.random()*8;obj.weave=.4;obj.hover=true;obj.shoot=true}else if(type==='moonMite'){obj.speed=70+Math.random()*12;obj.weave=.2+Math.random()*.4;obj.hover=false}else if(type==='moonCrawler'){obj.speed=59+Math.random()*9;obj.weave=.18+Math.random()*.3}else if(type==='moonWraith'){obj.speed=55+Math.random()*8;obj.hover=true;obj.shoot=true}else if(type==='enemyBike'){obj.speed=64+Math.random()*9;obj.weave=(Math.random()>.5?1:-1)*(0.3+Math.random()*0.3)}else if(type==='enemyBuggy'){obj.speed=60+Math.random()*9;obj.weave=(Math.random()>.5?1:-1)*(0.15+Math.random()*0.24)}else{obj.speed=58+Math.random()*9;obj.hover=true;obj.shoot=true;}return obj}
 function spawnObject(){const r=Math.random();let types=[];if(r<LEVELS[difficulty].heart)types=['heart'];else if(r<.39)types=['gem'];else if(r<.47)types=['crate'];else if(r<.53)types=['car'];else if(zombie()){if(r<.68)types=['zombieWalker'];else if(r<.79)types=['zombieRunner'];else if(r<.89)types=['zombieCrawler'];else types=['zombieGhost']}else if(lunar()){if(r<.68)types=['moonCrawler'];else if(r<.87)types=['moonWraith'];else types=['moonMite']}else{if(r<.69)types=['enemyBike'];else if(r<.89)types=['enemyBuggy'];else types=['enemyDrone']}types.forEach(t=>objects.push(makeObject(t)));if(Math.random()>.83&&!boss){const squad=zombie()?['zombieRunner','zombieGhost']:lunar()?['moonMite','moonWraith']:Math.random()>.5?['enemyBike','enemyBike']:['enemyBuggy','enemyDrone'];squad.forEach(t=>objects.push(makeObject(t)))}}
-function bossStart(){document.body.classList.add('boss-fight');const bossHp=Math.round((110+level*17)*LEVELS[difficulty].attack*(1+Math.max(0,gun-1)*.12)*bossHealthScale());const design=bossDesign(level),total=design.parts;
- const partHp=Math.max(12,Math.round(bossHp*(total>=4?.075:.11)));
- boss={kind:level,x:0,z:-125,hp:bossHp,max:bossHp,clock:0,attack:1.0/bossAggression(),telegraph:0,pattern:null,burst:null,approaching:true,design,phase:1,parts:Array.from({length:total},(_,i)=>({hp:partHp,max:partHp,offset:(i-(total-1)/2)*1.32})),phaseFlash:0};engine.loadBoss(level);$('bossHud').hidden=false;showMessage(currentBossName(),1.7)}
+function bossStart(){document.body.classList.add('boss-fight');const bossHp=Math.round((110+level*17)*LEVELS[difficulty].attack*(1+Math.max(0,gun-1)*.12)*bossHealthScale());boss={kind:level,x:0,z:-125,hp:bossHp,max:bossHp,clock:0,attack:.75/bossAggression(),telegraph:0,pattern:null,burst:null,approaching:true};engine.loadBoss(level);$('bossHud').hidden=false;showMessage(currentBossName(),1.7)}
 function shootBoss(b){
- const type=attackFor(b);
- b.pattern={type,time:Math.max(.55,.95/Math.sqrt(bossAggression()))};
- $('telegraph').textContent=bossTelegraph(type)+' · AUSWEICHEN!';
- $('telegraph').style.color='#ffe68b';
+ const next=attackCount++%3,grade=bossAggression();
+ if(next===0){b.pattern={type:'target',time:.62/Math.sqrt(grade)};$('telegraph').textContent='ZIELSCHUSS · AUSWEICHEN!'}
+ else if(next===1){const side=(attackCount%2?1:-1),gap=clamp(x+side*2.8,-3.8,3.8);b.pattern={type:'fan',gap,time:.76/Math.sqrt(grade)};$('telegraph').textContent='FÄCHERANGRIFF · LÜCKE SUCHEN!'}
+ else{const gap=clamp(x+(attackCount%2?2.7:-2.7),-3.8,3.8);b.pattern={type:'special',gap,time:.95/Math.sqrt(grade)};$('telegraph').textContent='SPEZIALANGRIFF · AUSWEICHEN!'}
+ $('telegraph').style.color='#ffe68b'
 }
 function bossVolley(b,p,round=0){
- if(!p||b.approaching)return;
- const speed=33*LEVELS[difficulty].attack*dangerScale()*(1+.024*level);
- const emit=(tx,options={})=>{
+ const dist=55,v=33*LEVELS[difficulty].attack*dangerScale()*(1+.024*level);
+ const fire=(tx,special=false)=>{
   if(bullets.length>=maxBossProjectiles)return;
-  const v=speed*(options.speed||1),dist=Math.max(26,3.8-b.z);
-  bullets.push({id:nextId(),x:b.x,z:b.z+.8,vx:(tx-b.x)/dist*v,vz:v,r:options.radius||.29,
-   special:!!(options.homing||options.gravity||options.poison||options.slow),
-   alien:lunar(),zombie:zombie(),homing:!!options.homing,gravity:!!options.gravity,
-   slow:!!options.slow,poison:!!options.poison,drain:!!options.drain,tag:p.type});
+  bullets.push({id:nextId(),x:b.x,z:-48,vx:(tx-b.x)/dist*v,vz:v,r:special?.36:.29,special,alien:lunar(),zombie:zombie()})
  };
- const summon=(type,count)=>{
-  if(objects.filter(o=>o.bossSummon&&!o.dead).length>=maxBossSummons)return;
-  for(let i=0;i<count&&objects.filter(o=>o.bossSummon&&!o.dead).length<maxBossSummons;i++){
-   const o=makeObject(type);o.z=-67-i*6;o.x=clamp(b.x+(i===0?-2:2),-4.8,4.8);
-   o.shoot=false;o.bossSummon=true;o.speed=Math.min(75,o.speed||64);objects.push(o);
-  }
- };
- bossAttackPattern(b,p.type,round,x,emit,summon);
+ if(p.type==='target'){
+  const tx=clamp(x+(round%2?-.4:.4)*Math.min(1,level*.06),-5.2,5.2);
+  fire(tx,round>0&&level>=16);
+ }else{
+  const gap=clamp(p.gap+Math.sin(round*1.6)*Math.min(1,level*.045),-3.9,3.9);
+  const spread=p.type==='special'?[-5.2,-2.65,0,2.65,5.2]:[-5.2,-3.0,-.8,.8,3.0,5.2];
+  for(const tx of spread)if(Math.abs(tx-gap)>=1.9)fire(tx,p.type==='special');
+ }
 }
 function bossFire(b){
  const p=b.pattern;if(!p)return;
  bossVolley(b,p,0);
- const extra=Math.min(2,Math.max(0,bossVolleyCount()-1));
- b.burst=extra?{pattern:{...p},remaining:extra,timer:.28,round:0}:null;
- b.pattern=null;$('telegraph').textContent='';
-}
-function bossHit(b,s){
- const living=b.parts.filter(p=>p.hp>0);
- const part=living.find(p=>Math.abs(s.x-(b.x+p.offset))<.64);
- const damage=s.damage*(s.pierce?1.23:1);
- if(part){
-  part.hp=Math.max(0,part.hp-damage*1.35);
-  b.hp-=damage*1.14;
-  if(part.hp===0){b.hp-=b.max*.025;showMessage(b.design.partName+' ZERSTOERT!',.7)}
- }else b.hp-=damage*(living.length?.82:1.18);
- s.dead=true;
- engine.flash(new engine.player.group.position.constructor(s.x,1.5,b.z),
-   part?0xffdc87:s.ultimate?0xb6fff9:s.variant==='lance'?0x75e3ff:s.variant==='plasma'?0xff9f4c:0x65ffe3);
+ const extra=bossVolleyCount()-1;
+ b.burst=extra?{pattern:{...p},remaining:extra,timer:.22,round:0}:null;
+ b.pattern=null;$('telegraph').textContent=''
 }
 function enemyFire(o){const tx=clamp(x+(Math.random()-.5)*2.1,-5.6,5.6),dist=Math.max(10,Math.abs(3.8-o.z)),speed=(o.type==='zombieGhost'?27:o.type==='enemyDrone'||o.type==='moonWraith'?25:21)*dangerScale();bullets.push({id:nextId(),x:o.x,z:o.z+.4,vx:(tx-o.x)/dist*speed,vz:speed,r:o.type==='enemyDrone'?.27:.24,enemy:true,alien:lunar(),zombie:zombie()});o.shootCd=((o.type==='enemyDrone'||o.type==='moonWraith'||o.type==='zombieGhost')?2.75:3.4)/dangerScale()+Math.random()*1.4}
 function completeBoss(){document.body.classList.remove('boss-fight');coins+=100+level*24;level++;hp=Math.min(maxHp(),hp+1);engine.loadBoss(-1);boss=null;bullets=[];shots=[];$('bossHud').hidden=true;save();if(level===10){showCredits()}else if(level===20){showFinalVictory()}else if(level>=30){showZombieFinale()}else{showMessage('CHECKPOINT GESPEICHERT',1.4);shop()}}
@@ -294,23 +273,13 @@ function update(dt){if(mode!=='play')return;shieldCooldown=Math.max(0,shieldCool
  else boostEnergy=Math.min(1,boostEnergy+dt*boostRecharge());
  const speed=(boostActive?(1.55+motor*.065):1)*(1+motor*.024),run=dt*speed;travel+=run;weather=(zombie()?zombieWeatherNames:lunar()?moonWeatherNames:weatherNames)[Math.floor(travel/19+level*.45)%weatherNames.length];if(weather!==lastWeather){if(weather==='DUST')showMessage('SANDSTURM – SICHT EINGESCHRÄNKT!',1.4);if(weather==='METEOR')showMessage('METEORITEN IN SICHT!',1.1);if(weather==='LUNAR_DUST')showMessage('MONDSTAUB-WIRBEL!',1.1);if(weather==='GRAVE_FOG')showMessage('GRABNEBEL ZIEHT AUF!',1.1);if(weather==='BLOOD_RAIN')showMessage('BLUTREGEN!',1.1);if(weather==='ECLIPSE')showMessage('DIE SONNE VERDUNKELT SICH!',1.1);lastWeather=weather}if(specialVisible())specialCharge=Math.min(1,specialCharge+dt*(shipCfg().charge+Math.max(0,gun-3)*.025));x+=(steer*4.5-x)*Math.min(1,dt*(8+motor*1.45));invuln=Math.max(0,invuln-dt);spawnTimer-=run;shotTimer-=dt;if(!boss){bossTimer+=run;if(bossTimer>=18){bossTimer=0;bossStart()}else if(spawnTimer<=0){spawnObject();spawnTimer=.74/dangerScale()}}if(fire&&shotTimer<=0){spawnPrimaryShots();shotTimer=shipCfg().cooldown/Math.sqrt(1+Math.max(0,gun-1)*.28)}
 for(const o of objects){if(o.enemy){o.z+=dt*(o.speed||60)*speed*dangerScale();o.aim=clamp(Math.atan2((x-o.x),Math.max(1,3.8-o.z)),-.26,.26);if(['enemyBike','enemyBuggy','moonCrawler','moonMite','zombieWalker','zombieRunner','zombieCrawler'].includes(o.type))o.x=clamp(o.x+Math.sin(travel*8+o.phase)*o.weave*dt,-5.5,5.5);if(o.type==='enemyDrone'||o.type==='moonWraith'||o.type==='zombieGhost')o.x=clamp(o.x+Math.sin(travel*5+o.phase)*.9*dt,-5.7,5.7);o.shootCd-=dt;if(o.shoot&&o.z>-58&&o.z<-20&&o.shootCd<=0&&bullets.filter(b=>b.enemy&&!b.dead).length<maxEnemyShots())enemyFire(o)}else o.z+=dt*31*speed;if(o.z>1.8&&o.z<5.8&&Math.abs(o.x-x)<(o.enemy?1.18:1.08)){o.dead=true;if(o.type==='heart')hp=Math.min(maxHp(),hp+1);else if(o.type==='gem')coins+=5;else if(o.enemy){engine.explodeAt({x:o.x,y:o.type==='enemyDrone'?1.2:.8,z:o.z},false,o.type==='enemyDrone'?0x7be8ff:0xff6f2b);damage()}else damage()}}
-for(const s of shots){const oldZ=s.z;s.z-=dt*s.v;if(s.vx)s.x+=s.vx*dt*s.v;if(s.homing){const targets=objects.filter(o=>o.enemy&&!o.dead&&o.z<s.z).sort((a,b)=>Math.hypot(a.x-s.x,(a.z-s.z)*.2)-Math.hypot(b.x-s.x,(b.z-s.z)*.2));const target=boss?boss:targets[0];if(target)s.x+=clamp(target.x-s.x,-dt*(6+gun*.4),dt*(6+gun*.4))}for(const o of objects){if(s.dead)break;if(!o.dead&&o.type!=='gem'&&o.type!=='heart'&&(!s.hitIds||!s.hitIds.has(o.id))&&o.z>=s.z-1.6&&o.z<=oldZ+1.6&&Math.abs(s.x-o.x)<1.25+(s.size-.9)*.6)hitObject(o,s)}if(boss&&!s.dead&&oldZ>=boss.z-5&&s.z<=boss.z+2&&Math.abs(s.x-boss.x)<2.2+level*.018+(s.charge?.4:0)){bossHit(boss,s);if(boss.hp<=0){mode='explosion';fire=boost=false;bullets=[];shots=[];$('bossHud').hidden=true;const duration=engine.explodeBoss(boss.kind,boss.x,boss.z);showMessage([9,19,29].includes(boss.kind)?'FINALER BOSS ZERSTÖRT!':'BOSS ZERSTÖRT!',1.35);window.setTimeout(()=>{if(mode==='explosion')completeBoss()},Math.ceil(Math.min(duration,3.25)*1000));break}}if(s.z<-132)s.dead=true}
+for(const s of shots){const oldZ=s.z;s.z-=dt*s.v;if(s.vx)s.x+=s.vx*dt*s.v;if(s.homing){const targets=objects.filter(o=>o.enemy&&!o.dead&&o.z<s.z).sort((a,b)=>Math.hypot(a.x-s.x,(a.z-s.z)*.2)-Math.hypot(b.x-s.x,(b.z-s.z)*.2));const target=boss?boss:targets[0];if(target)s.x+=clamp(target.x-s.x,-dt*(6+gun*.4),dt*(6+gun*.4))}for(const o of objects){if(s.dead)break;if(!o.dead&&o.type!=='gem'&&o.type!=='heart'&&(!s.hitIds||!s.hitIds.has(o.id))&&o.z>=s.z-1.6&&o.z<=oldZ+1.6&&Math.abs(s.x-o.x)<1.25+(s.size-.9)*.6)hitObject(o,s)}if(boss&&!s.dead&&oldZ>=boss.z-5&&s.z<=boss.z+2&&Math.abs(s.x-boss.x)<2.2+level*.018+(s.charge?.4:0)){boss.hp-=s.damage*(s.pierce?1.23:1);s.dead=true;engine.flash(new engine.player.group.position.constructor(s.x,1.5,boss.z),s.ultimate?0xb6fff9:s.variant==='lance'?0x75e3ff:s.variant==='plasma'?0xff9f4c:0x65ffe3);if(boss.hp<=0){mode='explosion';fire=boost=false;bullets=[];shots=[];$('bossHud').hidden=true;const duration=engine.explodeBoss(boss.kind,boss.x,boss.z);showMessage([9,19,29].includes(boss.kind)?'FINALER BOSS ZERSTÖRT!':'BOSS ZERSTÖRT!',1.35);window.setTimeout(()=>{if(mode==='explosion')completeBoss()},Math.ceil(Math.min(duration,3.25)*1000));break}}if(s.z<-132)s.dead=true}
 if(boss){
  boss.clock+=dt;
  if(boss.approaching){
   boss.z=Math.min(-48,boss.z+dt*(26+motor*.8));
   if(boss.z>=-48){boss.z=-48;boss.approaching=false;boss.attack=Math.max(boss.attack,.35)}
- }else{
-  const k=boss.kind;
-  const tempo=[3,6,12,16,20,23,25].includes(k)?1.65:1;
-  boss.x=Math.sin(boss.clock*(.70+level*.038)*tempo)*3.2;
- }
- const nextPhase=bossPhase(boss);
- if(nextPhase!==boss.phase){
-  boss.phase=nextPhase;boss.pattern=null;boss.burst=null;
-  boss.attack=.9;bullets=bullets.filter(q=>q.enemy);
-  showMessage('BOSS PHASE '+boss.phase+' · '+bossTelegraph(attackFor(boss)),1.0);
- }
+ }else boss.x=Math.sin(boss.clock*(.75+level*.055))*3.3;
  boss.attack-=dt;
  if(!boss.approaching&&boss.burst){
   boss.burst.timer-=dt;
@@ -325,14 +294,11 @@ if(boss){
  if(!boss.approaching&&boss.pattern){boss.pattern.time-=dt;if(boss.pattern.time<=0)bossFire(boss)}
  else if(!boss.approaching&&!boss.burst&&boss.attack<=0){
   shootBoss(boss);
-  boss.attack=(boss.phase>=2?2.45:3.05)/(LEVELS[difficulty].attack*(zombie()?1.12:lunar()?1.08:1)*dangerScale()*Math.sqrt(bossAggression()));
+  boss.attack=(boss.hp<boss.max*.5?1.95:2.45)/(LEVELS[difficulty].attack*(zombie()?1.23:lunar()?1.15:1)*dangerScale()*bossAggression());
  }
 }
-for(const b of bullets){
- if(b.homing){const d=clamp(x-b.x,-dt*2.7,dt*2.7);b.x+=d}
- if(b.gravity&&b.z>-17&&b.z<7){x=clamp(x+clamp(b.x-x,-1,1)*dt*.6,-4.7,4.7)}
- b.x+=b.vx*dt;b.z+=b.vz*(b.slow?.72:1)*dt;if(b.z>1.8&&b.z<5.8&&Math.abs(b.x-x)<(1.0+b.r)){b.dead=true;engine.explodeAt({x:b.x,y:.95,z:b.z},false,b.special?0xc571ff:b.enemy?0x76d8ff:0xff9150);damage();if(b.drain&&boss)boss.hp=Math.min(boss.max*.55,boss.hp+boss.max*.0015)}if(b.z>17)b.dead=true}
-objects=objects.filter(o=>!o.dead&&o.z<18);shots=shots.filter(s=>!s.dead);bullets=bullets.filter(b=>!b.dead);if(boss){$('bossBar').style.width=100*clamp(boss.hp/boss.max,0,1)+'%';$('bossPercent').textContent=Math.round(100*clamp(boss.hp/boss.max,0,1))+'%';$('bossName').textContent=currentBossName()+' · '+(level+1)+'/30';$('bossMechanic').textContent='PHASE '+boss.phase+(boss.design.phase3?' / 3':' / 2')+' · '+boss.design.partName+': '+boss.parts.filter(p=>p.hp>0).length+'/'+boss.parts.length}}
+for(const b of bullets){b.x+=b.vx*dt;b.z+=b.vz*dt;if(b.z>1.8&&b.z<5.8&&Math.abs(b.x-x)<(1.0+b.r)){b.dead=true;engine.explodeAt({x:b.x,y:.95,z:b.z},false,b.special?0xc571ff:b.enemy?0x76d8ff:0xff9150);damage()}if(b.z>17)b.dead=true}
+objects=objects.filter(o=>!o.dead&&o.z<18);shots=shots.filter(s=>!s.dead);bullets=bullets.filter(b=>!b.dead);if(boss){$('bossBar').style.width=100*clamp(boss.hp/boss.max,0,1)+'%';$('bossPercent').textContent=Math.round(100*clamp(boss.hp/boss.max,0,1))+'%';$('bossName').textContent=currentBossName()+' · '+(level+1)+'/30'}}
 function drawOverlay(){$('devSkip').hidden=!['menu','play','pause','shop'].includes(mode);ctx.clearRect(0,0,390,844);if(notice&&performance.now()>noticeUntil){$('banner').style.opacity=0;notice=''}$('healthNum').textContent=hp+'/'+maxHp();$('healthBar').style.width=100*clamp(hp/maxHp(),0,1)+'%';$('healthBar').style.background=hp/maxHp()<.34?'#ff536e':'linear-gradient(90deg,#23bd91,#86ffd1)';$('money').textContent='◆ '+coins;$('level').textContent='WELT '+(zombie()?3:lunar()?2:1)+' · LEVEL '+Math.min(30,level+1)+'/30';$('shipName').textContent=shipCfg().label;$('shipWeapon').textContent=shipCfg().weapon;const weatherTag=$('weatherTag');if(mode==='play'&&weather!=='SUN'&&weather!=='VACUUM'&&weather!=='HAUNTED'){weatherTag.hidden=false;weatherTag.textContent=weather==='GRAVE_FOG'?'GRABNEBEL':weather==='BLOOD_RAIN'?'BLUTREGEN':weather==='ECLIPSE'?'FINSTERNIS':weather==='METEOR'?'METEORITEN':weather==='LUNAR_DUST'?'MONDSTAUB':weather==='DUST'?'SANDSTURM · SICHT SCHLECHT':weather==='RAIN'?'REGEN':weather==='FOG'?'NEBEL':weather==='HAIL'?'HAGEL':'SCHNEE';}else weatherTag.hidden=true;const driveTag=$('upgradeStatus');if(driveTag){driveTag.hidden=mode!=='play';driveTag.textContent='WAFFE MK '+gun+' · '+weaponStageName()}
  const meter=$('driveMeters');if(meter){
   meter.hidden=mode!=='play';
